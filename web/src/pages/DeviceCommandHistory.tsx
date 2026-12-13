@@ -53,7 +53,7 @@ export default function DeviceCommandHistory() {
         dateTo: dateTo ? endOfLocalDayIso(dateTo) : undefined,
       })
       .then(setPage)
-      .catch((err) => setError(err instanceof ApiError ? err.message : "error cargando el historial"));
+      .catch((err) => setError(err instanceof ApiError ? err.message : t("errors.load_history")));
   }, [deviceId, offset, dateFrom, dateTo]);
 
   if (!deviceId) return null;
@@ -62,7 +62,7 @@ export default function DeviceCommandHistory() {
     <PageContainer>
       <PageHeader
         title={t("cmd_history.title")}
-        description={deviceLabel ? `Unidad: ${deviceLabel}` : undefined}
+        description={deviceLabel ? t("cmd_history.unit_label", { name: deviceLabel }) : undefined}
       />
 
       <Card className="space-y-3">

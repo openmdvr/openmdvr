@@ -36,7 +36,7 @@ import { Alert, Badge, Button, Card, CardTitle, CollapsibleSection, Input, Toolt
 import { CameraIcon, CloseIcon, HistoryIcon, IgnitionKeyIcon, RouteHistoryIcon } from "./icons";
 import { SpeedGauge } from "./SpeedGauge";
 import { CameraTile } from "./CameraTile";
-import { AlarmClipPlayer, CLIP_STATUS_LABEL, alarmCanHaveClip } from "./AlarmClipPlayer";
+import { AlarmClipPlayer, clipStatusLabel, alarmCanHaveClip } from "./AlarmClipPlayer";
 import { alarmTypeLabel } from "../lib/alarmLabels";
 import { useLiveBalance } from "../lib/liveUsage";
 
@@ -239,7 +239,7 @@ function DeviceAlarmsPreview({
                       </Button>
                     )}
                     {clip && (clip.status === "requested" || clip.status === "uploading") && (
-                      <span className="text-ink-dim">{CLIP_STATUS_LABEL[clip.status]}</span>
+                      <span className="text-ink-dim">{clipStatusLabel(clip.status)}</span>
                     )}
                     {clip && clip.status === "ready" && clip.url && (
                       <Button variant="secondary" onClick={() => setOpenClipId((cur) => (cur === a.id ? null : a.id))}>
@@ -250,7 +250,7 @@ function DeviceAlarmsPreview({
                       <span className="text-ink-dim">{t("device_detail.clip_unavailable")}</span>
                     )}
                     {clip && (clip.status === "failed" || clip.status === "unsupported") && (
-                      <span className="text-red-400">{clip.error_detail ?? CLIP_STATUS_LABEL[clip.status]}</span>
+                      <span className="text-red-400">{clip.error_detail ?? clipStatusLabel(clip.status)}</span>
                     )}
                   </div>
                 )}

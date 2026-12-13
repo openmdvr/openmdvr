@@ -1,3 +1,4 @@
+import i18next from "i18next";
 import { useEffect, useMemo, useState } from "react";
 import { api, ApiError, type AlarmSeverity, type Device, type DevicePosition, type Tenant, type Vehicle } from "./api";
 import { useUnacknowledgedAlarms } from "./useUnacknowledgedAlarms";
@@ -34,7 +35,7 @@ export function useFleetRoster() {
       setVehicles(vehiclesData.items);
       setError(null);
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "error cargando la flota");
+      setError(err instanceof ApiError ? err.message : i18next.t("errors.load_fleet"));
     }
   }
 

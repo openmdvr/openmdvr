@@ -138,11 +138,11 @@ function DistanceReportSection() {
     if (!report) return;
     const vehicle = vehicles.find((v) => v.id === report.vehicle_id);
     const rows = [
-      ["fecha", "km_recorridos", "posiciones_gps"],
+      [t("csv.date"), t("csv.km_driven"), t("csv.gps_positions")],
       ...report.days.map((d) => [d.date, d.distance_km.toFixed(2), String(d.position_count)]),
-      ["total", report.total_distance_km.toFixed(2), ""],
+      [t("csv.total"), report.total_distance_km.toFixed(2), ""],
     ];
-    downloadCsv(`km-recorridos-${vehicle?.plate ?? report.vehicle_id}-${report.date_from}_${report.date_to}.csv`, rows);
+    downloadCsv(`${t("csv.file_km")}-${vehicle?.plate ?? report.vehicle_id}-${report.date_from}_${report.date_to}.csv`, rows);
   }
 
   return (
@@ -266,16 +266,16 @@ function EngineHoursReportSection() {
     if (!report) return;
     const vehicle = vehicles.find((v) => v.id === report.vehicle_id);
     const rows = [
-      ["fecha", "horas_conduciendo", "horas_detenido_encendido", "horas_apagado"],
+      [t("csv.date"), t("csv.hours_driving"), t("csv.hours_idling"), t("csv.hours_off")],
       ...report.days.map((d) => [d.date, d.driving_hours.toFixed(2), d.idle_hours.toFixed(2), d.engine_off_hours.toFixed(2)]),
       [
-        "total",
+        t("csv.total"),
         report.total_driving_hours.toFixed(2),
         report.total_idle_hours.toFixed(2),
         report.total_engine_off_hours.toFixed(2),
       ],
     ];
-    downloadCsv(`horas-motor-${vehicle?.plate ?? report.vehicle_id}-${report.date_from}_${report.date_to}.csv`, rows);
+    downloadCsv(`${t("csv.file_engine_hours")}-${vehicle?.plate ?? report.vehicle_id}-${report.date_from}_${report.date_to}.csv`, rows);
   }
 
   return (
@@ -395,11 +395,11 @@ function HoursReportSection() {
     if (!report) return;
     const driver = drivers.find((d) => d.id === report.driver_id);
     const rows = [
-      ["fecha", "horas_trabajadas", "turnos_completos"],
+      [t("csv.date"), t("csv.hours_worked"), t("csv.full_shifts")],
       ...report.days.map((d) => [d.date, d.hours_worked.toFixed(2), String(d.completed_shifts)]),
-      ["total", report.total_hours.toFixed(2), ""],
+      [t("csv.total"), report.total_hours.toFixed(2), ""],
     ];
-    downloadCsv(`horas-trabajadas-${driver?.name ?? report.driver_id}-${report.date_from}_${report.date_to}.csv`, rows);
+    downloadCsv(`${t("csv.file_hours_worked")}-${driver?.name ?? report.driver_id}-${report.date_from}_${report.date_to}.csv`, rows);
   }
 
   return (
@@ -533,18 +533,18 @@ function GeofenceReportSection() {
   function exportCsv() {
     if (!report) return;
     const rows = [
-      ["geocerca", "unidad", "entrada", "salida", "duracion_min", "entrada_estimada", "sigue_adentro"],
+      [t("csv.geofence"), t("csv.unit"), t("csv.entry"), t("csv.exit"), t("csv.duration_min"), t("csv.entry_estimated"), t("csv.still_inside")],
       ...report.visits.map((v) => [
         v.geofence_name,
         v.device_label,
         v.entered_at ? new Date(v.entered_at).toLocaleString() : "",
         v.exited_at ? new Date(v.exited_at).toLocaleString() : "",
         v.duration_s != null ? (v.duration_s / 60).toFixed(1) : "",
-        v.entry_estimated ? "si" : "no",
-        v.open ? "si" : "no",
+        v.entry_estimated ? t("csv.yes") : t("csv.no"),
+        v.open ? t("csv.yes") : t("csv.no"),
       ]),
     ];
-    downloadCsv(`visitas-geocercas-${dateFrom}_${dateTo}.csv`, rows);
+    downloadCsv(`${t("csv.file_geofence_visits")}-${dateFrom}_${dateTo}.csv`, rows);
   }
 
   return (

@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
+import { useTranslation } from "react-i18next";
 import {
   api,
   ApiError,
@@ -32,20 +33,21 @@ import { Alert, Badge, Button, Card, CardTitle, EmptyState, Field, Input, PageCo
 //   the backend) -- they get a message instead of a broken or unexplained empty
 //   screen.
 export default function Billing() {
+  const { t } = useTranslation();
   const { isPlatform, role } = useAuth();
 
   return (
     <PageContainer>
       <PageHeader
-        title="Facturación"
-        description={isPlatform ? "Catálogo, suscripciones, facturas, pagos, promociones y rentabilidad." : "Tu plan, tus facturas y tus pagos."}
+        title={t("billing.title")}
+        description={isPlatform ? t("billing.description_platform") : t("billing.description_tenant")}
       />
       {isPlatform ? (
         <PlatformBillingView />
       ) : role === "tenant_admin" ? (
         <MyBillingSection />
       ) : (
-        <EmptyState>Esta sección es solo para administradores de tenant o de plataforma.</EmptyState>
+        <EmptyState>{t("billing.no_access")}</EmptyState>
       )}
     </PageContainer>
   );
@@ -87,6 +89,7 @@ function PlatformBillingView() {
 // sections below): always resolves the caller's own session.
 // ---------------------------------------------------------------------------
 function MyBillingSection() {
+  const { t } = useTranslation();
   const [items, setItems] = useState<TenantSubscriptionItem[]>([]);
   const [invoices, setInvoices] = useState<Invoice[]>([]);
   const [payments, setPayments] = useState<Payment[]>([]);
@@ -103,7 +106,7 @@ function MyBillingSection() {
       setInvoices(inv.items);
       setPayments(pay.items);
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "error cargando tu facturación");
+      setError(err instanceof ApiError ? err.message : t("errors.load_my_billing"));
     }
   }
 
@@ -118,17 +121,17 @@ function MyBillingSection() {
       {error && <Alert>{error}</Alert>}
 
       <Card>
-        <CardTitle>Tu plan contratado</CardTitle>
+        <CardTitle>{t("billing.my_plan")}</CardTitle>
         {activeItems.length === 0 ? (
-          <EmptyState>No tienes ninguna línea contratada todavía.</EmptyState>
+          <EmptyState>{t("billing.my_no_items")}</EmptyState>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead>
                 <tr className="border-b border-line text-xs tracking-wide text-ink-faint uppercase">
-                  <th className="py-1.5 pr-2 font-medium">Descripción</th>
-                  <th className="py-1.5 pr-2 font-medium">Cantidad</th>
-                  <th className="py-1.5 font-medium">Precio unitario</th>
+                  <th className="py-1.5 pr-2 font-medium">{t("billing.col_description")}</th>
+                  <th className="py-1.5 pr-2 font-medium">{t("billing.col_quantity")}</th>
+                  <th className="py-1.5 font-medium">{t("billing.col_unit_price")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-line">
@@ -149,18 +152,18 @@ function MyBillingSection() {
       </Card>
 
       <Card>
-        <CardTitle>Tus facturas</CardTitle>
+        <CardTitle>{t("billing.my_invoices")}</CardTitle>
         {invoices.length === 0 ? (
-          <EmptyState>No tienes ninguna factura todavía.</EmptyState>
+          <EmptyState>{t("billing.my_no_invoices")}</EmptyState>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead>
                 <tr className="border-b border-line text-xs tracking-wide text-ink-faint uppercase">
-                  <th className="py-1.5 pr-2 font-medium">Período</th>
-                  <th className="py-1.5 pr-2 font-medium">Total</th>
-                  <th className="py-1.5 pr-2 font-medium">Vence</th>
-                  <th className="py-1.5 font-medium">Estado</th>
+                  <th className="py-1.5 pr-2 font-medium">{t("billing.col_period")}</th>
+                  <th className="py-1.5 pr-2 font-medium">{t("billing.col_total")}</th>
+                  <th className="py-1.5 pr-2 font-medium">{t("billing.col_due")}</th>
+                  <th className="py-1.5 font-medium">{t("billing.col_status")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-line">
@@ -172,7 +175,7 @@ function MyBillingSection() {
                     <td className="py-2 pr-2 align-top font-data text-ink">${inv.total.toFixed(2)}</td>
                     <td className="py-2 pr-2 align-top font-data text-xs text-ink-faint">{inv.due_date}</td>
                     <td className="py-2 align-top">
-                      <Badge tone={INVOICE_STATUS_TONE[inv.status]}>{INVOICE_STATUS_LABEL[inv.status]}</Badge>
+                      <Badge tone={INVOICE_STATUS_TONE[inv.status]}>{t(`billing.invoice_status.${inv.status}`)}</Badge>
                     </td>
                   </tr>
                 ))}
@@ -183,18 +186,18 @@ function MyBillingSection() {
       </Card>
 
       <Card>
-        <CardTitle>Tus pagos</CardTitle>
+        <CardTitle>{t("billing.my_payments")}</CardTitle>
         {payments.length === 0 ? (
-          <EmptyState>No tienes ningún pago registrado todavía.</EmptyState>
+          <EmptyState>{t("billing.my_no_payments")}</EmptyState>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead>
                 <tr className="border-b border-line text-xs tracking-wide text-ink-faint uppercase">
-                  <th className="py-1.5 pr-2 font-medium">Fecha</th>
-                  <th className="py-1.5 pr-2 font-medium">Monto</th>
-                  <th className="py-1.5 pr-2 font-medium">Método</th>
-                  <th className="py-1.5 font-medium">Referencia</th>
+                  <th className="py-1.5 pr-2 font-medium">{t("billing.col_date")}</th>
+                  <th className="py-1.5 pr-2 font-medium">{t("billing.col_amount")}</th>
+                  <th className="py-1.5 pr-2 font-medium">{t("billing.col_method")}</th>
+                  <th className="py-1.5 font-medium">{t("billing.col_reference")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-line">
@@ -202,7 +205,7 @@ function MyBillingSection() {
                   <tr key={p.id}>
                     <td className="py-2 pr-2 align-top font-data text-xs text-ink-dim">{p.received_at.slice(0, 10)}</td>
                     <td className="py-2 pr-2 align-top font-data text-ink">${p.amount.toFixed(2)}</td>
-                    <td className="py-2 pr-2 align-top text-ink-dim">{PAYMENT_METHOD_LABEL[p.method]}</td>
+                    <td className="py-2 pr-2 align-top text-ink-dim">{t(`billing.payment_method.${p.method}`)}</td>
                     <td className="py-2 align-top text-ink-faint">{p.reference_note ?? "—"}</td>
                   </tr>
                 ))}
@@ -219,20 +222,11 @@ function MyBillingSection() {
 // Platform view (super_admin/support).
 // ---------------------------------------------------------------------------
 
-const BILLING_CATEGORY_LABEL: Record<BillingPlanCategory, string> = {
-  gps: "GPS",
-  camera: "Cámara",
-  addon: "Addon",
-};
-const BILLING_PERIOD_LABEL: Record<BillingPeriod, string> = {
-  monthly: "Mensual",
-  semiannual: "Semestral",
-  annual: "Anual",
-};
 const BILLING_PERIODS: BillingPeriod[] = ["monthly", "semiannual", "annual"];
 const BILLING_CATEGORIES: BillingPlanCategory[] = ["gps", "camera", "addon"];
 
 function BillingPlansSection() {
+  const { t } = useTranslation();
   const [plans, setPlans] = useState<BillingPlan[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [showCreate, setShowCreate] = useState(false);
@@ -241,7 +235,7 @@ function BillingPlansSection() {
     try {
       setPlans((await api.listBillingPlans({ limit: 200 })).items);
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "error cargando planes");
+      setError(err instanceof ApiError ? err.message : t("errors.load_plans"));
     }
   }
 
@@ -254,11 +248,11 @@ function BillingPlansSection() {
       <CardTitle
         action={
           <Button variant="secondary" className="px-2 py-1 text-xs" onClick={() => setShowCreate((v) => !v)}>
-            {showCreate ? "Cancelar" : "+ Nuevo plan"}
+            {showCreate ? t("billing.cancel") : t("billing.new_plan")}
           </Button>
         }
       >
-        Catálogo de facturación
+        {t("billing.catalog_title")}
       </CardTitle>
 
       {showCreate && (
@@ -275,18 +269,18 @@ function BillingPlansSection() {
       {error && <Alert>{error}</Alert>}
 
       {plans.length === 0 ? (
-        <EmptyState>Sin planes en el catálogo todavía.</EmptyState>
+        <EmptyState>{t("billing.no_plans")}</EmptyState>
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead>
               <tr className="border-b border-line text-xs tracking-wide text-ink-faint uppercase">
-                <th className="py-1.5 pr-2 font-medium">SKU</th>
-                <th className="py-1.5 pr-2 font-medium">Nombre</th>
-                <th className="py-1.5 pr-2 font-medium">Categoría</th>
-                <th className="py-1.5 pr-2 font-medium">Precio</th>
-                <th className="py-1.5 pr-2 font-medium">Período</th>
-                <th className="py-1.5 font-medium">Activo</th>
+                <th className="py-1.5 pr-2 font-medium">{t("billing.col_sku")}</th>
+                <th className="py-1.5 pr-2 font-medium">{t("billing.col_name")}</th>
+                <th className="py-1.5 pr-2 font-medium">{t("billing.col_category")}</th>
+                <th className="py-1.5 pr-2 font-medium">{t("billing.col_price")}</th>
+                <th className="py-1.5 pr-2 font-medium">{t("billing.col_period")}</th>
+                <th className="py-1.5 font-medium">{t("billing.col_active")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-line">
@@ -302,6 +296,7 @@ function BillingPlansSection() {
 }
 
 function BillingPlanCreateForm({ onCreated }: { onCreated: () => void }) {
+  const { t } = useTranslation();
   const [name, setName] = useState("");
   const [sku, setSku] = useState("");
   const [category, setCategory] = useState<BillingPlanCategory>("gps");
@@ -314,7 +309,7 @@ function BillingPlanCreateForm({ onCreated }: { onCreated: () => void }) {
     e.preventDefault();
     const price = Number(unitPrice);
     if (!Number.isFinite(price) || price < 0) {
-      setError("precio inválido");
+      setError(t("billing.invalid_price"));
       return;
     }
     setBusy(true);
@@ -326,7 +321,7 @@ function BillingPlanCreateForm({ onCreated }: { onCreated: () => void }) {
       setUnitPrice("");
       onCreated();
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "error creando plan");
+      setError(err instanceof ApiError ? err.message : t("errors.create_plan"));
     } finally {
       setBusy(false);
     }
@@ -335,29 +330,29 @@ function BillingPlanCreateForm({ onCreated }: { onCreated: () => void }) {
   return (
     <form onSubmit={onSubmit} className="space-y-2 border border-line bg-surface-2 p-3">
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
-        <Field label="Nombre">
+        <Field label={t("billing.col_name")}>
           <Input required value={name} onChange={(e) => setName(e.target.value)} />
         </Field>
-        <Field label="SKU">
+        <Field label={t("billing.col_sku")}>
           <Input required value={sku} onChange={(e) => setSku(e.target.value)} />
         </Field>
-        <Field label="Categoría">
+        <Field label={t("billing.col_category")}>
           <Select value={category} onChange={(e) => setCategory(e.target.value as BillingPlanCategory)}>
             {BILLING_CATEGORIES.map((c) => (
               <option key={c} value={c}>
-                {BILLING_CATEGORY_LABEL[c]}
+                {t(`billing.category.${c}`)}
               </option>
             ))}
           </Select>
         </Field>
-        <Field label="Precio (MXN)">
+        <Field label={t("billing.price_mxn")}>
           <Input required type="number" min="0" step="0.01" value={unitPrice} onChange={(e) => setUnitPrice(e.target.value)} />
         </Field>
-        <Field label="Período">
+        <Field label={t("billing.col_period")}>
           <Select value={billingPeriod} onChange={(e) => setBillingPeriod(e.target.value as BillingPeriod)}>
             {BILLING_PERIODS.map((p) => (
               <option key={p} value={p}>
-                {BILLING_PERIOD_LABEL[p]}
+                {t(`billing.period.${p}`)}
               </option>
             ))}
           </Select>
@@ -365,7 +360,7 @@ function BillingPlanCreateForm({ onCreated }: { onCreated: () => void }) {
       </div>
       <div className="flex items-center gap-2">
         <Button type="submit" disabled={busy} className="px-3 py-1 text-xs">
-          Crear plan
+          {t("billing.create_plan")}
         </Button>
         {error && <span className="text-xs text-red-300">{error}</span>}
       </div>
@@ -374,6 +369,7 @@ function BillingPlanCreateForm({ onCreated }: { onCreated: () => void }) {
 }
 
 function BillingPlanRow({ plan, onChanged }: { plan: BillingPlan; onChanged: () => void }) {
+  const { t } = useTranslation();
   const [price, setPrice] = useState(String(plan.unit_price));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -382,7 +378,7 @@ function BillingPlanRow({ plan, onChanged }: { plan: BillingPlan; onChanged: () 
   async function savePrice() {
     const value = Number(price);
     if (!Number.isFinite(value) || value < 0) {
-      setError("precio inválido");
+      setError(t("billing.invalid_price"));
       return;
     }
     setBusy(true);
@@ -391,7 +387,7 @@ function BillingPlanRow({ plan, onChanged }: { plan: BillingPlan; onChanged: () 
       await api.updateBillingPlan(plan.id, { unit_price: value });
       onChanged();
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "error guardando");
+      setError(err instanceof ApiError ? err.message : t("errors.save"));
     } finally {
       setBusy(false);
     }
@@ -403,7 +399,7 @@ function BillingPlanRow({ plan, onChanged }: { plan: BillingPlan; onChanged: () 
       await api.updateBillingPlan(plan.id, { active: !plan.active });
       onChanged();
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "error guardando");
+      setError(err instanceof ApiError ? err.message : t("errors.save"));
     } finally {
       setBusy(false);
     }
@@ -413,7 +409,7 @@ function BillingPlanRow({ plan, onChanged }: { plan: BillingPlan; onChanged: () 
     <tr>
       <td className="py-2 pr-2 align-top font-data text-ink-dim">{plan.sku}</td>
       <td className="py-2 pr-2 align-top text-ink">{plan.name}</td>
-      <td className="py-2 pr-2 align-top text-ink-dim">{BILLING_CATEGORY_LABEL[plan.category]}</td>
+      <td className="py-2 pr-2 align-top text-ink-dim">{t(`billing.category.${plan.category}`)}</td>
       <td className="py-2 pr-2 align-top">
         <div className="flex items-center gap-1.5">
           <Input
@@ -426,16 +422,16 @@ function BillingPlanRow({ plan, onChanged }: { plan: BillingPlan; onChanged: () 
           />
           {dirty && (
             <Button variant="secondary" disabled={busy} onClick={savePrice} className="px-2 py-1 text-xs">
-              Guardar
+              {t("billing.save")}
             </Button>
           )}
         </div>
         {error && <p className="mt-1 text-xs text-red-300">{error}</p>}
       </td>
-      <td className="py-2 pr-2 align-top text-ink-dim">{BILLING_PERIOD_LABEL[plan.billing_period]}</td>
+      <td className="py-2 pr-2 align-top text-ink-dim">{t(`billing.period.${plan.billing_period}`)}</td>
       <td className="py-2 align-top">
         <Button variant="secondary" disabled={busy} onClick={toggleActive} className="px-2 py-1 text-xs">
-          {plan.active ? "Desactivar" : "Activar"}
+          {plan.active ? t("billing.deactivate") : t("billing.activate")}
         </Button>
       </td>
     </tr>
@@ -451,6 +447,7 @@ export function TenantSubscriptionSection({
   // the redundant picker is hidden instead of showing a single-option <select>.
   fixedTenantId?: string;
 }) {
+  const { t } = useTranslation();
   const [selectedId, setSelectedId] = useState(fixedTenantId ?? "");
   useEffect(() => {
     if (!fixedTenantId && !selectedId && tenants.length > 0) setSelectedId(tenants[0].id);
@@ -466,7 +463,7 @@ export function TenantSubscriptionSection({
     try {
       setItems((await api.listSubscriptionItems({ tenant_id: selectedId, limit: 200 })).items);
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "error cargando suscripción");
+      setError(err instanceof ApiError ? err.message : t("errors.load_subscription"));
     }
   }
 
@@ -490,20 +487,18 @@ export function TenantSubscriptionSection({
       <CardTitle
         action={
           <Button variant="secondary" className="px-2 py-1 text-xs" onClick={() => setShowCreate((v) => !v)}>
-            {showCreate ? "Cancelar" : "+ Nueva línea"}
+            {showCreate ? t("billing.cancel") : t("billing.new_item")}
           </Button>
         }
       >
-        Suscripción por tenant
+        {t("billing.subscription_title")}
       </CardTitle>
 
       {!fixedTenantId && (
         <div className="mb-3">
-          <Field label="Tenant">
+          <Field label={t("billing.col_tenant")}>
             <Select value={selectedId} onChange={(e) => setSelectedId(e.target.value)}>
-              <option value="" disabled>
-                Selecciona...
-              </option>
+              <option value="" disabled>{t("billing.select_placeholder")}</option>
               {tenants.map((t) => (
                 <option key={t.id} value={t.id}>
                   {t.name}
@@ -530,17 +525,17 @@ export function TenantSubscriptionSection({
       )}
 
       {!selectedId ? (
-        <EmptyState>Sin tenant seleccionado.</EmptyState>
+        <EmptyState>{t("billing.no_tenant")}</EmptyState>
       ) : activeItems.length === 0 ? (
-        <EmptyState>Este tenant no tiene ninguna línea contratada todavía.</EmptyState>
+        <EmptyState>{t("billing.tenant_no_items")}</EmptyState>
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead>
               <tr className="border-b border-line text-xs tracking-wide text-ink-faint uppercase">
-                <th className="py-1.5 pr-2 font-medium">Descripción</th>
-                <th className="py-1.5 pr-2 font-medium">Cantidad</th>
-                <th className="py-1.5 pr-2 font-medium">Precio unitario</th>
+                <th className="py-1.5 pr-2 font-medium">{t("billing.col_description")}</th>
+                <th className="py-1.5 pr-2 font-medium">{t("billing.col_quantity")}</th>
+                <th className="py-1.5 pr-2 font-medium">{t("billing.col_unit_price")}</th>
                 <th className="py-1.5 font-medium" />
               </tr>
             </thead>
@@ -554,7 +549,7 @@ export function TenantSubscriptionSection({
       )}
 
       {endedItems.length > 0 && (
-        <p className="mt-3 text-xs text-ink-faint">{endedItems.length} línea(s) terminada(s) en el historial.</p>
+        <p className="mt-3 text-xs text-ink-faint">{t("billing.ended_items", { count: endedItems.length })}</p>
       )}
     </Card>
   );
@@ -569,6 +564,7 @@ function SubscriptionItemCreateForm({
   plans: BillingPlan[];
   onCreated: () => void;
 }) {
+  const { t } = useTranslation();
   const [billingPlanId, setBillingPlanId] = useState("");
   const [customDescription, setCustomDescription] = useState("");
   // Required only when NO plan is chosen -- a line with a plan inherits its
@@ -584,11 +580,11 @@ function SubscriptionItemCreateForm({
     e.preventDefault();
     const qty = Number(quantity);
     if (!Number.isInteger(qty) || qty < 1) {
-      setError("cantidad inválida");
+      setError(t("billing.invalid_quantity"));
       return;
     }
     if (!billingPlanId && !customDescription.trim()) {
-      setError("elegí un plan o escribí una descripción personalizada");
+      setError(t("billing.plan_or_description"));
       return;
     }
     setBusy(true);
@@ -604,7 +600,7 @@ function SubscriptionItemCreateForm({
       });
       onCreated();
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "error creando línea");
+      setError(err instanceof ApiError ? err.message : t("errors.create_line"));
     } finally {
       setBusy(false);
     }
@@ -613,9 +609,9 @@ function SubscriptionItemCreateForm({
   return (
     <form onSubmit={onSubmit} className="space-y-2 border border-line bg-surface-2 p-3">
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
-        <Field label="Plan del catálogo">
+        <Field label={t("billing.catalog_plan")}>
           <Select value={billingPlanId} onChange={(e) => setBillingPlanId(e.target.value)}>
-            <option value="">(línea personalizada)</option>
+            <option value="">{t("billing.custom_item")}</option>
             {plans.map((p) => (
               <option key={p.id} value={p.id}>
                 {p.name} — {p.unit_price} {p.currency}
@@ -623,15 +619,15 @@ function SubscriptionItemCreateForm({
             ))}
           </Select>
         </Field>
-        <Field label="Descripción personalizada">
+        <Field label={t("billing.custom_description")}>
           <Input
-            placeholder="Solo si no eligió un plan"
+            placeholder={t("billing.only_without_plan")}
             value={customDescription}
             onChange={(e) => setCustomDescription(e.target.value)}
             disabled={!!billingPlanId}
           />
         </Field>
-        <Field label="Categoría">
+        <Field label={t("billing.col_category")}>
           <Select
             value={category}
             onChange={(e) => setCategory(e.target.value as BillingPlanCategory)}
@@ -639,20 +635,20 @@ function SubscriptionItemCreateForm({
           >
             {BILLING_CATEGORIES.map((c) => (
               <option key={c} value={c}>
-                {BILLING_CATEGORY_LABEL[c]}
+                {t(`billing.category.${c}`)}
               </option>
             ))}
           </Select>
         </Field>
-        <Field label="Cantidad">
+        <Field label={t("billing.col_quantity")}>
           <Input type="number" min="1" value={quantity} onChange={(e) => setQuantity(e.target.value)} />
         </Field>
-        <Field label="Precio distinto (opcional)">
+        <Field label={t("billing.price_override")}>
           <Input
             type="number"
             min="0"
             step="0.01"
-            placeholder="usa el de lista"
+            placeholder={t("billing.list_price")}
             value={priceOverride}
             onChange={(e) => setPriceOverride(e.target.value)}
           />
@@ -660,7 +656,7 @@ function SubscriptionItemCreateForm({
       </div>
       <div className="flex items-center gap-2">
         <Button type="submit" disabled={busy} className="px-3 py-1 text-xs">
-          Agregar línea
+          {t("billing.add_item")}
         </Button>
         {error && <span className="text-xs text-red-300">{error}</span>}
       </div>
@@ -669,6 +665,7 @@ function SubscriptionItemCreateForm({
 }
 
 function SubscriptionItemRow({ item, onChanged }: { item: TenantSubscriptionItem; onChanged: () => void }) {
+  const { t } = useTranslation();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -679,7 +676,7 @@ function SubscriptionItemRow({ item, onChanged }: { item: TenantSubscriptionItem
       await api.updateSubscriptionItem(item.id, { end_now: true });
       onChanged();
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "error guardando");
+      setError(err instanceof ApiError ? err.message : t("errors.save"));
     } finally {
       setBusy(false);
     }
@@ -698,21 +695,13 @@ function SubscriptionItemRow({ item, onChanged }: { item: TenantSubscriptionItem
       </td>
       <td className="py-2 align-top">
         <Button variant="secondary" disabled={busy} onClick={endItem} className="px-2 py-1 text-xs">
-          Terminar
+          {t("billing.finish")}
         </Button>
         {error && <p className="mt-1 text-xs text-red-300">{error}</p>}
       </td>
     </tr>
   );
 }
-
-const INVOICE_STATUS_LABEL: Record<InvoiceStatus, string> = {
-  draft: "Borrador",
-  issued: "Emitida",
-  paid: "Pagada",
-  overdue: "Vencida",
-  void: "Anulada",
-};
 
 const INVOICE_STATUS_TONE: Record<InvoiceStatus, "neutral" | "success" | "muted" | "warning" | "danger"> = {
   draft: "muted",
@@ -722,12 +711,6 @@ const INVOICE_STATUS_TONE: Record<InvoiceStatus, "neutral" | "success" | "muted"
   void: "neutral",
 };
 
-const PROMOTION_TYPE_LABEL: Record<PromotionDiscountType, string> = {
-  full_waiver: "Exención total",
-  percentage: "Porcentaje",
-  fixed_amount: "Monto fijo",
-};
-
 export function TenantInvoicingSection({
   tenants,
   fixedTenantId,
@@ -735,6 +718,7 @@ export function TenantInvoicingSection({
   tenants: Tenant[];
   fixedTenantId?: string;
 }) {
+  const { t } = useTranslation();
   const [selectedId, setSelectedId] = useState(fixedTenantId ?? "");
   useEffect(() => {
     if (!fixedTenantId && !selectedId && tenants.length > 0) setSelectedId(tenants[0].id);
@@ -755,7 +739,7 @@ export function TenantInvoicingSection({
       setInvoices(inv.items);
       setPromotions(promo.items);
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "error cargando facturación");
+      setError(err instanceof ApiError ? err.message : t("errors.load_billing"));
     }
   }
 
@@ -769,20 +753,18 @@ export function TenantInvoicingSection({
       <CardTitle
         action={
           <Button variant="secondary" className="px-2 py-1 text-xs" onClick={() => setShowPromoForm((v) => !v)}>
-            {showPromoForm ? "Cancelar" : "+ Nueva promoción"}
+            {showPromoForm ? t("billing.cancel") : t("billing.new_promotion")}
           </Button>
         }
       >
-        Promociones y facturas
+        {t("billing.promos_invoices_title")}
       </CardTitle>
 
       {!fixedTenantId && (
         <div className="mb-3">
-          <Field label="Tenant">
+          <Field label={t("billing.col_tenant")}>
             <Select value={selectedId} onChange={(e) => setSelectedId(e.target.value)}>
-              <option value="" disabled>
-                Selecciona...
-              </option>
+              <option value="" disabled>{t("billing.select_placeholder")}</option>
               {tenants.map((t) => (
                 <option key={t.id} value={t.id}>
                   {t.name}
@@ -808,23 +790,23 @@ export function TenantInvoicingSection({
       )}
 
       {!selectedId ? (
-        <EmptyState>Sin tenant seleccionado.</EmptyState>
+        <EmptyState>{t("billing.no_tenant")}</EmptyState>
       ) : (
         <>
-          <h3 className="mb-2 text-xs font-semibold tracking-wide text-ink-faint uppercase">Facturas</h3>
+          <h3 className="mb-2 text-xs font-semibold tracking-wide text-ink-faint uppercase">{t("billing.invoices")}</h3>
           {invoices.length === 0 ? (
-            <EmptyState>Este tenant no tiene ninguna factura todavía.</EmptyState>
+            <EmptyState>{t("billing.tenant_no_invoices")}</EmptyState>
           ) : (
             <div className="mb-4 overflow-x-auto">
               <table className="w-full text-left text-sm">
                 <thead>
                   <tr className="border-b border-line text-xs tracking-wide text-ink-faint uppercase">
-                    <th className="py-1.5 pr-2 font-medium">Período</th>
-                    <th className="py-1.5 pr-2 font-medium">Subtotal</th>
-                    <th className="py-1.5 pr-2 font-medium">Descuento</th>
-                    <th className="py-1.5 pr-2 font-medium">Total</th>
-                    <th className="py-1.5 pr-2 font-medium">Vence</th>
-                    <th className="py-1.5 pr-2 font-medium">Estado</th>
+                    <th className="py-1.5 pr-2 font-medium">{t("billing.col_period")}</th>
+                    <th className="py-1.5 pr-2 font-medium">{t("billing.col_subtotal")}</th>
+                    <th className="py-1.5 pr-2 font-medium">{t("billing.col_discount")}</th>
+                    <th className="py-1.5 pr-2 font-medium">{t("billing.col_total")}</th>
+                    <th className="py-1.5 pr-2 font-medium">{t("billing.col_due")}</th>
+                    <th className="py-1.5 pr-2 font-medium">{t("billing.col_status")}</th>
                     <th className="py-1.5 font-medium" />
                   </tr>
                 </thead>
@@ -837,14 +819,14 @@ export function TenantInvoicingSection({
             </div>
           )}
 
-          <h3 className="mb-2 text-xs font-semibold tracking-wide text-ink-faint uppercase">Promociones</h3>
+          <h3 className="mb-2 text-xs font-semibold tracking-wide text-ink-faint uppercase">{t("billing.promotions")}</h3>
           {promotions.length === 0 ? (
-            <EmptyState>Este tenant no tiene ninguna promoción registrada.</EmptyState>
+            <EmptyState>{t("billing.tenant_no_promotions")}</EmptyState>
           ) : (
             <ul className="space-y-1 text-sm text-ink-dim">
               {promotions.map((p) => (
                 <li key={p.id}>
-                  {p.description} — {PROMOTION_TYPE_LABEL[p.discount_type]}
+                  {p.description} — {t(`billing.promo_type.${p.discount_type}`)}
                   {p.discount_type !== "full_waiver" && (
                     <> ({p.discount_type === "percentage" ? `${p.discount_value}%` : `$${p.discount_value.toFixed(2)}`})</>
                   )}{" "}
@@ -861,15 +843,10 @@ export function TenantInvoicingSection({
   );
 }
 
-const PAYMENT_METHOD_LABEL: Record<PaymentMethod, string> = {
-  cash: "Efectivo",
-  bank_transfer: "Transferencia",
-  stripe: "Stripe",
-  mercado_pago: "Mercado Pago",
-  other: "Otro",
-};
+const PAYMENT_METHODS: PaymentMethod[] = ["cash", "bank_transfer", "stripe", "mercado_pago", "other"];
 
 function InvoiceRow({ invoice, onChanged }: { invoice: Invoice; onChanged: () => void }) {
+  const { t } = useTranslation();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [showPay, setShowPay] = useState(false);
@@ -881,7 +858,7 @@ function InvoiceRow({ invoice, onChanged }: { invoice: Invoice; onChanged: () =>
       await api.voidInvoice(invoice.id);
       onChanged();
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "error anulando");
+      setError(err instanceof ApiError ? err.message : t("errors.void"));
     } finally {
       setBusy(false);
     }
@@ -901,18 +878,18 @@ function InvoiceRow({ invoice, onChanged }: { invoice: Invoice; onChanged: () =>
         <td className="py-2 pr-2 align-top font-data text-ink">${invoice.total.toFixed(2)}</td>
         <td className="py-2 pr-2 align-top font-data text-xs text-ink-faint">{invoice.due_date}</td>
         <td className="py-2 pr-2 align-top">
-          <Badge tone={INVOICE_STATUS_TONE[invoice.status]}>{INVOICE_STATUS_LABEL[invoice.status]}</Badge>
+          <Badge tone={INVOICE_STATUS_TONE[invoice.status]}>{t(`billing.invoice_status.${invoice.status}`)}</Badge>
         </td>
         <td className="py-2 align-top">
           <div className="flex gap-2">
             {canPay && (
               <Button variant="secondary" disabled={busy} onClick={() => setShowPay((v) => !v)} className="px-2 py-1 text-xs">
-                {showPay ? "Cancelar" : "Registrar pago"}
+                {showPay ? t("billing.cancel") : t("billing.record_payment")}
               </Button>
             )}
             {canVoid && (
               <Button variant="secondary" disabled={busy} onClick={voidIt} className="px-2 py-1 text-xs">
-                Anular
+                {t("billing.void")}
               </Button>
             )}
           </div>
@@ -946,6 +923,7 @@ function PaymentCreateForm({
   suggestedAmount: number;
   onCreated: () => void;
 }) {
+  const { t } = useTranslation();
   const [amount, setAmount] = useState(String(suggestedAmount));
   const [method, setMethod] = useState<PaymentMethod>("cash");
   const [referenceNote, setReferenceNote] = useState("");
@@ -965,7 +943,7 @@ function PaymentCreateForm({
       });
       onCreated();
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "error registrando pago");
+      setError(err instanceof ApiError ? err.message : t("errors.record_payment"));
     } finally {
       setBusy(false);
     }
@@ -973,23 +951,23 @@ function PaymentCreateForm({
 
   return (
     <form onSubmit={submit} className="flex flex-wrap items-end gap-3 rounded-sm border border-line bg-surface-2 p-3">
-      <Field label="Monto">
+      <Field label={t("billing.col_amount")}>
         <Input type="number" min={0.01} step="0.01" value={amount} onChange={(e) => setAmount(e.target.value)} required />
       </Field>
-      <Field label="Método">
+      <Field label={t("billing.col_method")}>
         <Select value={method} onChange={(e) => setMethod(e.target.value as PaymentMethod)}>
-          {Object.entries(PAYMENT_METHOD_LABEL).map(([value, label]) => (
+          {PAYMENT_METHODS.map((value) => (
             <option key={value} value={value}>
-              {label}
+              {t(`billing.payment_method.${value}`)}
             </option>
           ))}
         </Select>
       </Field>
-      <Field label="Referencia (opcional)">
-        <Input value={referenceNote} onChange={(e) => setReferenceNote(e.target.value)} placeholder="folio de depósito, etc." />
+      <Field label={t("billing.reference_optional")}>
+        <Input value={referenceNote} onChange={(e) => setReferenceNote(e.target.value)} placeholder={t("billing.reference_placeholder")} />
       </Field>
       <Button type="submit" disabled={busy} className="px-3 py-1 text-xs">
-        Confirmar pago
+        {t("billing.confirm_payment")}
       </Button>
       {error && <span className="text-xs text-red-300">{error}</span>}
     </form>
@@ -997,6 +975,7 @@ function PaymentCreateForm({
 }
 
 function PromotionCreateForm({ tenantId, onCreated }: { tenantId: string; onCreated: () => void }) {
+  const { t } = useTranslation();
   const [description, setDescription] = useState("");
   const [startsAt, setStartsAt] = useState("");
   const [endsAt, setEndsAt] = useState("");
@@ -1020,7 +999,7 @@ function PromotionCreateForm({ tenantId, onCreated }: { tenantId: string; onCrea
       });
       onCreated();
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "error creando promoción");
+      setError(err instanceof ApiError ? err.message : t("errors.create_promotion"));
     } finally {
       setBusy(false);
     }
@@ -1029,24 +1008,24 @@ function PromotionCreateForm({ tenantId, onCreated }: { tenantId: string; onCrea
   return (
     <form onSubmit={submit} className="space-y-3 rounded-sm border border-line bg-surface-2 p-3">
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <Field label="Descripción">
-          <Input value={description} onChange={(e) => setDescription(e.target.value)} placeholder="1 año gratis, cliente piloto" required />
+        <Field label={t("billing.col_description")}>
+          <Input value={description} onChange={(e) => setDescription(e.target.value)} placeholder={t("billing.promo_placeholder")} required />
         </Field>
-        <Field label="Tipo de descuento">
+        <Field label={t("billing.discount_type")}>
           <Select value={discountType} onChange={(e) => setDiscountType(e.target.value as PromotionDiscountType)}>
-            <option value="full_waiver">Exención total</option>
-            <option value="percentage">Porcentaje</option>
-            <option value="fixed_amount">Monto fijo</option>
+            <option value="full_waiver">{t("billing.promo_type.full_waiver")}</option>
+            <option value="percentage">{t("billing.promo_type.percentage")}</option>
+            <option value="fixed_amount">{t("billing.promo_type.fixed_amount")}</option>
           </Select>
         </Field>
-        <Field label="Desde">
+        <Field label={t("billing.from")}>
           <Input type="date" value={startsAt} onChange={(e) => setStartsAt(e.target.value)} required />
         </Field>
-        <Field label="Hasta">
+        <Field label={t("billing.to")}>
           <Input type="date" value={endsAt} onChange={(e) => setEndsAt(e.target.value)} required />
         </Field>
         {discountType !== "full_waiver" && (
-          <Field label={discountType === "percentage" ? "Porcentaje (0-100)" : "Monto"}>
+          <Field label={discountType === "percentage" ? t("billing.percentage_0_100") : t("billing.col_amount")}>
             <Input
               type="number"
               min={0}
@@ -1061,7 +1040,7 @@ function PromotionCreateForm({ tenantId, onCreated }: { tenantId: string; onCrea
       </div>
       <div className="flex items-center gap-2">
         <Button type="submit" disabled={busy} className="px-3 py-1 text-xs">
-          Crear promoción
+          {t("billing.create_promotion")}
         </Button>
         {error && <span className="text-xs text-red-300">{error}</span>}
       </div>
@@ -1083,6 +1062,7 @@ function bytesToMb(bytes: number): string {
 // only -- tenant_admin only sees sim_number/sim_carrier in Administration →
 // Devices, never this section.
 function SimUsageSection() {
+  const { t } = useTranslation();
   const [page, setPage] = useState<PageResult<DeviceDataUsage> | null>(null);
   const [offset, setOffset] = useState(0);
   const [error, setError] = useState<string | null>(null);
@@ -1092,36 +1072,32 @@ function SimUsageSection() {
     api
       .listDeviceDataUsage({ limit, offset })
       .then(setPage)
-      .catch((err) => setError(err instanceof ApiError ? err.message : "error cargando consumo de SIM"));
+      .catch((err) => setError(err instanceof ApiError ? err.message : t("errors.load_sim_usage")));
   }, [offset]);
 
   return (
     <Card>
-      <CardTitle>Consumo de datos por línea SIM</CardTitle>
-      <p className="mb-3 text-xs text-ink-faint">
-        Bytes REALES transferidos por cada dispositivo en su propia conexión celular (heartbeats, posiciones,
-        alarmas, comandos de video, subida de clips) -- últimos 12 meses, promedio mensual sobre los meses con
-        datos.
-      </p>
+      <CardTitle>{t("billing.sim_usage_title")}</CardTitle>
+      <p className="mb-3 text-xs text-ink-faint">{t("billing.sim_usage_note")}</p>
 
       {error && <Alert>{error}</Alert>}
 
       {page && page.items.length === 0 ? (
-        <EmptyState>Sin dispositivos para mostrar.</EmptyState>
+        <EmptyState>{t("billing.no_devices")}</EmptyState>
       ) : page ? (
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead>
               <tr className="border-b border-line text-xs tracking-wide text-ink-faint uppercase">
-                <th className="py-1.5 pr-2 font-medium">Unidad</th>
-                <th className="py-1.5 pr-2 font-medium">Tenant</th>
-                <th className="py-1.5 pr-2 font-medium">Modelo</th>
-                <th className="py-1.5 pr-2 font-medium">SIM</th>
-                <th className="py-1.5 pr-2 font-medium">Consumo/mes (prom., MB)</th>
-                <th className="py-1.5 pr-2 font-medium">Total 12m (MB)</th>
-                <th className="py-1.5 pr-2 font-medium">Costo del plan</th>
-                <th className="py-1.5 pr-2 font-medium">Tope contratado (MB)</th>
-                <th className="py-1.5 font-medium">Estado</th>
+                <th className="py-1.5 pr-2 font-medium">{t("billing.col_unit")}</th>
+                <th className="py-1.5 pr-2 font-medium">{t("billing.col_tenant")}</th>
+                <th className="py-1.5 pr-2 font-medium">{t("billing.col_model")}</th>
+                <th className="py-1.5 pr-2 font-medium">{t("billing.col_sim")}</th>
+                <th className="py-1.5 pr-2 font-medium">{t("billing.col_usage_month")}</th>
+                <th className="py-1.5 pr-2 font-medium">{t("billing.col_total_12m")}</th>
+                <th className="py-1.5 pr-2 font-medium">{t("billing.col_plan_cost")}</th>
+                <th className="py-1.5 pr-2 font-medium">{t("billing.col_cap")}</th>
+                <th className="py-1.5 font-medium">{t("billing.col_status")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-line">
@@ -1144,11 +1120,11 @@ function SimUsageSection() {
                   <td className="py-2 pr-2 align-top font-data text-ink-dim">{row.sim_plan_data_cap_mb ?? "—"}</td>
                   <td className="py-2 align-top">
                     {row.sim_plan_data_cap_mb === null ? (
-                      <span className="text-ink-faint">sin tope</span>
+                      <span className="text-ink-faint">{t("billing.no_cap")}</span>
                     ) : row.over_cap ? (
-                      <Badge tone="danger">sobre el tope</Badge>
+                      <Badge tone="danger">{t("billing.over_cap")}</Badge>
                     ) : (
-                      <Badge tone="success">dentro del tope</Badge>
+                      <Badge tone="success">{t("billing.within_cap")}</Badge>
                     )}
                   </td>
                 </tr>
@@ -1165,6 +1141,7 @@ function SimUsageSection() {
 }
 
 function ProfitabilitySection() {
+  const { t } = useTranslation();
   const [settings, setSettings] = useState<PlatformBillingSettings | null>(null);
   const [page, setPage] = useState<PageResult<TenantProfitability> | null>(null);
   const [offset, setOffset] = useState(0);
@@ -1180,7 +1157,7 @@ function ProfitabilitySection() {
       setSettings(s);
       setPage(p);
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "error cargando rentabilidad");
+      setError(err instanceof ApiError ? err.message : t("errors.load_profitability"));
     }
   }
 
@@ -1191,31 +1168,28 @@ function ProfitabilitySection() {
 
   return (
     <Card>
-      <CardTitle>Rentabilidad por tenant (estimada)</CardTitle>
-      <p className="mb-3 text-xs text-ink-faint">
-        Costo ESTIMADO a partir de supuestos configurables, no contabilidad exacta — no hay facturación de
-        infraestructura desglosada por tenant todavía.
-      </p>
+      <CardTitle>{t("billing.profitability_title")}</CardTitle>
+      <p className="mb-3 text-xs text-ink-faint">{t("billing.profitability_note")}</p>
 
       {error && <Alert>{error}</Alert>}
 
       {settings && <BillingSettingsForm settings={settings} onSaved={reload} />}
 
       {page && page.items.length === 0 ? (
-        <EmptyState>Sin tenants para mostrar.</EmptyState>
+        <EmptyState>{t("billing.no_tenants")}</EmptyState>
       ) : page ? (
         <div className="mt-4 overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead>
               <tr className="border-b border-line text-xs tracking-wide text-ink-faint uppercase">
-                <th className="py-1.5 pr-2 font-medium">Tenant</th>
-                <th className="py-1.5 pr-2 font-medium">Cámaras activas</th>
-                <th className="py-1.5 pr-2 font-medium">Tráfico/mes (GB)</th>
-                <th className="py-1.5 pr-2 font-medium">Costo est. (USD)</th>
-                <th className="py-1.5 pr-2 font-medium">Costo est. (MXN)</th>
-                <th className="py-1.5 pr-2 font-medium">Ingreso/mes (MXN)</th>
-                <th className="py-1.5 pr-2 font-medium">Margen (MXN)</th>
-                <th className="py-1.5 font-medium">Margen %</th>
+                <th className="py-1.5 pr-2 font-medium">{t("billing.col_tenant")}</th>
+                <th className="py-1.5 pr-2 font-medium">{t("billing.col_active_cameras")}</th>
+                <th className="py-1.5 pr-2 font-medium">{t("billing.col_traffic")}</th>
+                <th className="py-1.5 pr-2 font-medium">{t("billing.col_cost_usd")}</th>
+                <th className="py-1.5 pr-2 font-medium">{t("billing.col_cost_mxn")}</th>
+                <th className="py-1.5 pr-2 font-medium">{t("billing.col_revenue")}</th>
+                <th className="py-1.5 pr-2 font-medium">{t("billing.col_margin")}</th>
+                <th className="py-1.5 font-medium">{t("billing.col_margin_pct")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-line">
@@ -1251,6 +1225,7 @@ function ProfitabilitySection() {
 }
 
 function BillingSettingsForm({ settings, onSaved }: { settings: PlatformBillingSettings; onSaved: () => void }) {
+  const { t } = useTranslation();
   const [costPerDevice, setCostPerDevice] = useState(String(settings.cost_usd_per_device_month));
   // Separate rate for GT06 (GPS-only, no video), see
   // 0027_billing_category_quota.sql. Deliberately lower than the camera rate.
@@ -1280,7 +1255,7 @@ function BillingSettingsForm({ settings, onSaved }: { settings: PlatformBillingS
     } catch (err) {
       // Support can READ the assumptions but not edit them (require_super_admin)
       // -- 403 expected.
-      setError(err instanceof ApiError ? err.message : "error guardando");
+      setError(err instanceof ApiError ? err.message : t("errors.save"));
     } finally {
       setBusy(false);
     }
@@ -1288,10 +1263,10 @@ function BillingSettingsForm({ settings, onSaved }: { settings: PlatformBillingS
 
   return (
     <div className="mb-4 flex flex-wrap items-end gap-3 rounded-sm border border-line bg-surface-2 p-3">
-      <Field label="Costo USD/cámara/mes">
+      <Field label={t("billing.cost_camera")}>
         <Input type="number" min={0} step="0.01" value={costPerDevice} onChange={(e) => setCostPerDevice(e.target.value)} className="w-28" />
       </Field>
-      <Field label="Costo USD/GPS/mes">
+      <Field label={t("billing.cost_gps")}>
         <Input
           type="number"
           min={0}
@@ -1301,15 +1276,15 @@ function BillingSettingsForm({ settings, onSaved }: { settings: PlatformBillingS
           className="w-28"
         />
       </Field>
-      <Field label="Costo USD/GB">
+      <Field label={t("billing.cost_gb")}>
         <Input type="number" min={0} step="0.0001" value={costPerGb} onChange={(e) => setCostPerGb(e.target.value)} className="w-28" />
       </Field>
-      <Field label="Tipo de cambio MXN/USD">
+      <Field label={t("billing.fx_rate")}>
         <Input type="number" min={0.01} step="0.01" value={exchangeRate} onChange={(e) => setExchangeRate(e.target.value)} className="w-28" />
       </Field>
       {dirty && (
         <Button disabled={busy} onClick={save} className="px-3 py-1 text-xs">
-          Guardar supuestos
+          {t("billing.save_assumptions")}
         </Button>
       )}
       {error && <span className="text-xs text-red-300">{error}</span>}

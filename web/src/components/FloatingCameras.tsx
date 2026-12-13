@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
+import { useTranslation } from "react-i18next";
 import { useAuth } from "../lib/auth";
 import { useFloatingCameras, type FloatingCamera } from "../lib/floatingCameras";
 import { CameraTile } from "./CameraTile";
@@ -53,6 +54,7 @@ function IconBtn({ label, onClick, children }: { label: string; onClick: () => v
 }
 
 function CameraWindow({ cam }: { cam: FloatingCamera }) {
+  const { t } = useTranslation();
   const { closeCamera, updateCamera, focusCamera, setMode } = useFloatingCameras();
   const contentRef = useRef<HTMLDivElement>(null);
   const bodySlotRef = useRef<HTMLDivElement>(null);
@@ -166,18 +168,18 @@ function CameraWindow({ cam }: { cam: FloatingCamera }) {
       >
         <span className="h-2 w-2 shrink-0 rounded-full bg-rose-500" aria-hidden />
         <span className="min-w-0 flex-1 truncate text-[13px] font-semibold text-ink">{cam.label}</span>
-        <IconBtn label="Regresar a la cinta" onClick={() => setMode(cam.key, "dock")}>
+        <IconBtn label={t("cameras.back_to_dock")} onClick={() => setMode(cam.key, "dock")}>
           <DockIcon size={15} />
         </IconBtn>
-        <IconBtn label="Sacar a una ventana externa" onClick={popOut}>
+        <IconBtn label={t("cameras.pop_out")} onClick={popOut}>
           <PopOutIcon size={15} />
         </IconBtn>
-        <IconBtn label={cam.minimized ? "Restaurar" : "Minimizar"} onClick={() => updateCamera(cam.key, { minimized: !cam.minimized })}>
+        <IconBtn label={cam.minimized ? t("cameras.restore") : t("cameras.minimize")} onClick={() => updateCamera(cam.key, { minimized: !cam.minimized })}>
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
             {cam.minimized ? <rect x="5" y="5" width="14" height="14" rx="2" /> : <path d="M6 12h12" strokeLinecap="round" />}
           </svg>
         </IconBtn>
-        <IconBtn label="Cerrar" onClick={() => closeCamera(cam.key)}>
+        <IconBtn label={t("cameras.close")} onClick={() => closeCamera(cam.key)}>
           <CloseIcon size={14} />
         </IconBtn>
       </div>
@@ -191,9 +193,9 @@ function CameraWindow({ cam }: { cam: FloatingCamera }) {
         </div>
         {poppedOut && (
           <div className="flex h-full items-center justify-between gap-2 px-3 text-xs text-ink-dim">
-            <span>Reproduciendo en una ventana externa</span>
+            <span>{t("cameras.popped_out")}</span>
             <button onClick={() => pipRef.current?.close()} className="rounded-lg bg-fg/10 px-2 py-1 font-medium text-ink hover:bg-fg/20">
-              Traer de vuelta
+              {t("cameras.bring_back")}
             </button>
           </div>
         )}
@@ -201,7 +203,7 @@ function CameraWindow({ cam }: { cam: FloatingCamera }) {
           <span
             onPointerDown={startResize}
             className="absolute right-0 bottom-0 z-40 h-5 w-5 cursor-nwse-resize touch-none"
-            aria-label="Redimensionar"
+            aria-label={t("cameras.resize")}
             role="separator"
           >
             <svg viewBox="0 0 20 20" className="h-full w-full text-white/50">
@@ -216,11 +218,12 @@ function CameraWindow({ cam }: { cam: FloatingCamera }) {
 
 export function FloatingCameraLayer() {
   const { token, isDriver } = useAuth();
+  const { t } = useTranslation();
   const { cameras } = useFloatingCameras();
   const floating = cameras.filter((c) => c.mode === "floating");
   if (!token || isDriver || floating.length === 0) return null;
   return (
-    <div className="pointer-events-none absolute inset-0 z-[3000] overflow-hidden" aria-label="Cámaras flotantes">
+    <div className="pointer-events-none absolute inset-0 z-[3000] overflow-hidden" aria-label={t("cameras.floating_aria")}>
       {floating.map((cam) => (
         <CameraWindow key={cam.key} cam={cam} />
       ))}

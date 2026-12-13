@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next";
+
 // Speedometer with traffic-light speed zones. Shown in DeviceDetailPanel.tsx
 // ONLY when the unit has max_speed_kmh configured (see
 // 0050_vehicle_max_speed.sql) -- without a limit there are no meaningful
@@ -66,6 +68,7 @@ export function SpeedGauge({
   // showing the number as the current speed.
   stale?: boolean;
 }) {
+  const { t } = useTranslation();
   const dialMax = maxSpeedKmh * DIAL_HEADROOM;
   const speedRatio = dialMax > 0 ? speedKmh / dialMax : 0;
   const needleAngle = ratioToAngle(speedRatio);
@@ -85,8 +88,8 @@ export function SpeedGauge({
       role="img"
       aria-label={
         stale
-          ? `Última velocidad conocida ${Math.round(speedKmh)} km/h, sin señal reciente del dispositivo`
-          : `Velocidad ${Math.round(speedKmh)} de ${maxSpeedKmh} km/h máximo`
+          ? t("speed_gauge.aria_stale", { speed: Math.round(speedKmh) })
+          : t("speed_gauge.aria", { speed: Math.round(speedKmh), max: maxSpeedKmh })
       }
     >
       {/*
@@ -144,7 +147,7 @@ export function SpeedGauge({
         {Math.round(speedKmh)}
       </text>
       <text x={CENTER_X} y={CENTER_Y + 13} textAnchor="middle" className="fill-ink-dim" fontSize="10">
-        {stale ? "sin señal reciente" : `km/h · máx ${maxSpeedKmh}`}
+        {stale ? t("speed_gauge.no_recent_signal") : t("speed_gauge.unit_max", { max: maxSpeedKmh })}
       </text>
     </svg>
   );

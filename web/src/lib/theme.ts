@@ -11,11 +11,11 @@ import { useSyncExternalStore } from "react";
 export type ThemePreference = "system" | "dark" | "midnight" | "light";
 export type ResolvedTheme = Exclude<ThemePreference, "system">;
 
-export const THEMES: { id: ThemePreference; label: string; description: string }[] = [
-  { id: "system", label: "Sistema", description: "Sigue el modo de tu dispositivo" },
-  { id: "dark", label: "Oscuro", description: "Grafito neutro" },
-  { id: "midnight", label: "Medianoche", description: "Negro profundo, ideal OLED" },
-  { id: "light", label: "Claro", description: "Superficies blancas" },
+export const THEMES: { id: ThemePreference }[] = [
+  { id: "system" },
+  { id: "dark" },
+  { id: "midnight" },
+  { id: "light" },
 ];
 
 const STORAGE_KEY = "omd-theme";

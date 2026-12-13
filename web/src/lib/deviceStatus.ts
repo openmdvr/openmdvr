@@ -14,9 +14,6 @@ export function statusTooltip(): string {
   return i18next.t('device_status.admin_tooltip');
 }
 
-// Keep for backward compatibility with existing callers
-export const STATUS_TOOLTIP = "Lo define un administrador. No indica si está transmitiendo ahora.";
-
 export function livenessTooltip(thresholdSeconds: number): string {
   const minutes = Math.round(thresholdSeconds / 60);
   const window = minutes >= 1 ? `${minutes} min` : `${thresholdSeconds}s`;
@@ -78,16 +75,16 @@ export type UnitStatus = "alarm" | "offline" | "moving" | "idle" | "stopped";
 
 export const MOVING_SPEED_KMH = 5;
 
-export const UNIT_STATUS_META: Record<UnitStatus, { label: string; color: string; tone: "danger" | "muted" | "success" | "warning" | "neutral" }> = {
-  alarm: { label: "Con alarma", color: "#f43f5e", tone: "danger" },
-  moving: { label: "En movimiento", color: "#22c55e", tone: "success" },
-  idle: { label: "En ralentí", color: "#f5b83d", tone: "warning" },
-  stopped: { label: "Detenida", color: "#5aa9ff", tone: "neutral" },
-  offline: { label: "Sin señal", color: "#64748b", tone: "muted" },
+export const UNIT_STATUS_META: Record<UnitStatus, { color: string; tone: "danger" | "muted" | "success" | "warning" | "neutral" }> = {
+  alarm: { color: "#f43f5e", tone: "danger" },
+  moving: { color: "#22c55e", tone: "success" },
+  idle: { color: "#f5b83d", tone: "warning" },
+  stopped: { color: "#5aa9ff", tone: "neutral" },
+  offline: { color: "#64748b", tone: "muted" },
 };
 
 export function unitStatusLabel(status: UnitStatus): string {
-  return i18next.t(`unit_status.${status}`, { defaultValue: UNIT_STATUS_META[status].label });
+  return i18next.t(`unit_status.${status}`);
 }
 
 export function unitStatus(

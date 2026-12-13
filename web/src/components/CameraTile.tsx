@@ -1,5 +1,6 @@
 import { formatCountdown, formatQuota } from "../lib/duration";
 import { useEffect, useId, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { registerLivePlayer, unregisterLivePlayer, useLiveBalance } from "../lib/liveUsage";
 import Plyr from "plyr";
 import "plyr/dist/plyr.css";
@@ -130,15 +131,6 @@ const statusDot: Record<Status, string> = {
   error: "bg-slate-400",
 };
 
-const statusLabel: Record<Status, string> = {
-  idle: "en pausa",
-  pidiendo: "conectando",
-  reconectando: "conectando con la cámara",
-  reproduciendo: "en vivo",
-  agotado: "tiempo agotado",
-  error: "error",
-};
-
 export function CameraTile({
   deviceId,
   label,
@@ -167,6 +159,7 @@ export function CameraTile({
   // window (lib/floatingCameras.tsx).
   onPopOut?: () => void;
 }) {
+  const { t } = useTranslation();
   const videoRef = useRef<HTMLVideoElement>(null);
   const peerRef = useRef<RTCPeerConnection | null>(null);
   const plyrRef = useRef<Plyr | null>(null);
@@ -425,7 +418,7 @@ export function CameraTile({
         sessionDeadlineRef.current = expires_in_seconds > 0 ? Date.now() + expires_in_seconds * 1000 : null;
 
         if (typeof RTCPeerConnection === "undefined") {
-          setError("Este navegador no soporta WebRTC");
+          setError(t("cameras.no_webrtc"));
           setStatus("error");
           return;
         }
@@ -465,7 +458,7 @@ export function CameraTile({
               if (state === "connected") {
                 resolve();
               } else if (state === "failed" || state === "closed") {
-                reject(new Error(`no se pudo conectar el video (${state})`));
+                reject(new Error(`video connection failed (${state})`));
               }
               // "connecting"/"new"/"disconnected" before the first connection:
               // keep waiting -- PLAYBACK_STARTUP_TIMEOUT_MS covers the case
@@ -529,7 +522,7 @@ export function CameraTile({
             connected,
             new Promise<never>((_, reject) => {
               startupTimer = setTimeout(
-                () => reject(new Error("tiempo de espera agotado iniciando el video (posible corte de red)")),
+                () => reject(new Error("timed out starting the video (possible network drop)")),
                 PLAYBACK_STARTUP_TIMEOUT_MS,
               );
             }),
@@ -547,7 +540,7 @@ export function CameraTile({
         if (live_view_seconds_remaining > 0) setQuotaSecondsRemaining(Math.floor(live_view_seconds_remaining));
       } catch (err) {
         if (cancelled) return;
-        const message = err instanceof ApiError ? err.message : "no se pudo iniciar el video";
+        const message = err instanceof ApiError ? err.message : t("cameras.start_failed");
         // A failure BEFORE the stream is requested (e.g. 503 "the camera has no
         // active connection right now", typical of an intermittent dashcam in
         // the field) gets the same retry budget/backoff as a mid-session drop.
@@ -666,17 +659,17 @@ export function CameraTile({
         }}
         className="rounded-lg bg-white/10 px-2.5 py-1 text-xs font-medium text-white backdrop-blur hover:bg-white/20"
       >
-        Ver de nuevo
+        {t("cameras.watch_again")}
       </button>
     ) : status === "pidiendo" || status === "reconectando" || status === "reproduciendo" ? (
       // Manual stop -- saves real device data as soon as the operator no longer
       // needs the camera.
       <button
         onClick={stop}
-        title="Detener transmisión"
+        title={t("cameras.stop_stream")}
         className="rounded-lg bg-black/55 px-2.5 py-1 text-xs font-medium text-white backdrop-blur hover:bg-rose-600/80"
       >
-        Detener
+        {t("cameras.stop")}
       </button>
     ) : null;
 
@@ -692,8 +685,8 @@ export function CameraTile({
           {onPopOut && (
             <button
               onClick={onPopOut}
-              title="Abrir en ventana flotante"
-              aria-label="Abrir en ventana flotante"
+              title={t("cameras.open_floating")}
+              aria-label={t("cameras.open_floating")}
               className="flex h-6 w-6 items-center justify-center rounded-md text-ink-faint hover:bg-white/10 hover:text-ink"
             >
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -704,7 +697,7 @@ export function CameraTile({
           {status === "reproduciendo" ? (
             <span className="flex items-center gap-1 rounded-full bg-rose-500/15 px-2 py-0.5 text-[10px] font-bold tracking-wider text-rose-300">
               <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-rose-500" aria-hidden />
-              EN VIVO
+              {t("cameras.live_badge")}
             </span>
           ) : (
             <span className="font-data text-[11px] text-ink-faint">{deviceId.slice(0, 8)}</span>
@@ -733,22 +726,22 @@ export function CameraTile({
             {!snapshotUrl && (
               <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-zinc-900 to-black">
                 <span className="text-[11px] font-medium tracking-wide text-white/50">
-                  {snapshotStatus === "error" ? "Sin vista previa" : "Cargando vista previa…"}
+                  {snapshotStatus === "error" ? t("cameras.no_preview") : t("cameras.loading_preview")}
                 </span>
               </div>
             )}
             <button
               onClick={startLive}
-              title="Ver en vivo"
+              title={t("cameras.watch_live")}
               className="absolute right-2.5 bottom-2.5 flex items-center gap-1.5 rounded-full bg-black/60 py-1.5 pr-3 pl-2.5 text-xs font-semibold text-white shadow-lg backdrop-blur transition-colors hover:bg-brand-600"
             >
-              <span aria-hidden>▶</span> En vivo
+              <span aria-hidden>▶</span> {t("cameras.live")}
             </button>
             {snapshotStatus === "paused" && (
               <div className="absolute inset-x-0 top-0 flex items-center justify-between gap-2 bg-gradient-to-b from-black/75 to-transparent px-2.5 py-2">
-                <span className="text-[11px] font-medium text-white/75">Vista previa pausada</span>
+                <span className="text-[11px] font-medium text-white/75">{t("cameras.preview_paused")}</span>
                 <button onClick={restartSnapshots} className="rounded-lg bg-white/15 px-2 py-0.5 text-[11px] font-semibold text-white hover:bg-white/25">
-                  Actualizar
+                  {t("cameras.refresh")}
                 </button>
               </div>
             )}
@@ -761,13 +754,13 @@ export function CameraTile({
             <span className="flex h-12 w-12 items-center justify-center rounded-full bg-white/10 text-lg backdrop-blur transition-all group-hover:scale-105 group-hover:bg-brand-600">
               ▶
             </span>
-            <span className="text-xs font-semibold">Ver en vivo</span>
+            <span className="text-xs font-semibold">{t("cameras.watch_live")}</span>
           </button>
         ) : (
           // Status in the top-left corner, CCTV-timestamp style.
           <div className="pointer-events-none absolute top-2 left-2 z-10 flex items-center gap-1.5 rounded-lg bg-black/55 px-2 py-1 backdrop-blur">
             <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${statusDot[status]}`} aria-hidden />
-            <span className="text-[11px] font-semibold tracking-wide text-white">{statusLabel[status]}</span>
+            <span className="text-[11px] font-semibold tracking-wide text-white">{t(`cameras.status_${status}`)}</span>
             {status === "reproduciendo" && secondsLeft !== null && secondsLeft > 0 && (
               <span className="font-data text-[11px] text-white/70">· {formatCountdown(secondsLeft)}</span>
             )}
@@ -778,7 +771,7 @@ export function CameraTile({
             <span className="h-6 w-6 animate-spin rounded-full border-2 border-white/25 border-t-white/80" aria-hidden />
             {status === "reconectando" && (
               <span className="max-w-[85%] text-center text-[11px] font-medium text-white/70">
-                La cámara tarda en responder (señal celular). Seguimos intentando…
+                {t("cameras.slow_response")}
               </span>
             )}
           </div>
@@ -788,7 +781,7 @@ export function CameraTile({
           <div className="pointer-events-none absolute top-2 right-2 z-10 max-w-[60%] rounded-lg bg-black/55 px-2 py-1 backdrop-blur">
             <span
               className="block truncate font-data text-[11px] font-medium text-white/80"
-              title={`Tiempo de video en vivo que le queda a la empresa este mes${camerasOpen > 1 ? ` · ${camerasOpen} cámaras abiertas descuentan a la vez` : ""}`}
+              title={camerasOpen > 1 ? t("cameras.quota_tooltip_multi", { count: camerasOpen }) : t("cameras.quota_tooltip_short")}
             >
               {formatQuota(quotaShown)}
               {camerasOpen > 1 && <span className="text-white/55"> · ×{camerasOpen}</span>}

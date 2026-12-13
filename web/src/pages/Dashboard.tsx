@@ -27,13 +27,6 @@ import {
   type WebhookEndpointCreated,
 } from "../lib/api";
 
-// Readable label per protocol -- gt06_video (JIMI JC261/JC400) is GT06 with a
-// camera, distinct from both GPS-only GT06 and JT808.
-const PROTOCOL_LABEL: Record<DeviceProtocol, string> = {
-  jt808: "JT808 (cámara)",
-  gt06: "GT06 (GPS)",
-  gt06_video: "GT06 + video (JC261/JC400)",
-};
 import { isDeviceRecent, lastSeenLabel, livenessTooltip, useDeviceOfflineThreshold } from "../lib/deviceStatus";
 import { AUTO_FAILOVER_ORDER, MAP_PROVIDERS } from "../lib/mapProviders";
 import { useAuth } from "../lib/auth";
@@ -65,6 +58,7 @@ const PAGE_LIMIT = 10;
 function usePaginatedResource<T>(
   fetchPage: (params: { search: string; limit: number; offset: number }) => Promise<PageResult<T>>,
 ) {
+  const { t } = useTranslation();
   const [searchInput, setSearchInput] = useState("");
   const [search, setSearch] = useState("");
   const [offset, setOffset] = useState(0);
@@ -84,7 +78,7 @@ function usePaginatedResource<T>(
       setPage(await fetchPage({ search, limit: PAGE_LIMIT, offset }));
       setError(null);
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "error cargando datos");
+      setError(err instanceof ApiError ? err.message : t("errors.load_data"));
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [search, offset]);
@@ -149,7 +143,7 @@ function MapProviderSection() {
         setSettings(s);
         setSelected(s.active_provider);
       })
-      .catch((err) => setError(err instanceof ApiError ? err.message : "error cargando el ajuste"));
+      .catch((err) => setError(err instanceof ApiError ? err.message : t("errors.load_setting")));
   }, []);
 
   async function onSubmit(e: FormEvent) {
@@ -162,7 +156,7 @@ function MapProviderSection() {
       setSettings(updated);
       setSaved(true);
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "error guardando el ajuste");
+      setError(err instanceof ApiError ? err.message : t("errors.save_setting"));
     } finally {
       setBusy(false);
     }
@@ -188,7 +182,7 @@ function MapProviderSection() {
             ) : (
               <span className="text-ink">
                 {t("admin.map_option_force", { provider: MAP_PROVIDERS[settings.active_provider].label })}
-                {settings.forced_by_email && ` · por ${settings.forced_by_email}`}
+                {settings.forced_by_email && ` · ${t("admin.map_forced_by", { email: settings.forced_by_email })}`}
                 {settings.forced_at && ` · ${new Date(settings.forced_at).toLocaleString()}`}
               </span>
             )}
@@ -243,7 +237,7 @@ function MonitoringSettingsSection() {
     api
       .getMonitoringSettings()
       .then((s) => setThresholdMinutes(Math.round(s.device_offline_threshold_seconds / 60)))
-      .catch((err) => setError(err instanceof ApiError ? err.message : "error cargando el ajuste"));
+      .catch((err) => setError(err instanceof ApiError ? err.message : t("errors.load_setting")));
   }, []);
 
   async function onSubmit(e: FormEvent) {
@@ -257,7 +251,7 @@ function MonitoringSettingsSection() {
       setThresholdMinutes(Math.round(updated.device_offline_threshold_seconds / 60));
       setSaved(true);
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "error guardando el ajuste");
+      setError(err instanceof ApiError ? err.message : t("errors.save_setting"));
     } finally {
       setBusy(false);
     }
@@ -388,7 +382,7 @@ function TenantCreateForm({ onCreated }: { onCreated: (t: Tenant) => void }) {
       setName("");
       onCreated(tenant);
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "error creando tenant");
+      setError(err instanceof ApiError ? err.message : t("errors.create_tenant"));
     } finally {
       setBusy(false);
     }
@@ -428,7 +422,7 @@ function TenantRow({ tenant, onChanged }: { tenant: Tenant; onChanged: () => voi
   async function saveLimit() {
     const seconds = Number(limit);
     if (!Number.isInteger(seconds) || seconds < 5 || seconds > 3600) {
-      setLimitError("entero entre 5 y 3600");
+      setLimitError(t("admin.int_between", { min: 5, max: 3600 }));
       return;
     }
     setBusyLimit(true);
@@ -437,7 +431,7 @@ function TenantRow({ tenant, onChanged }: { tenant: Tenant; onChanged: () => voi
       await api.updateTenant(tenant.id, { max_live_view_seconds: seconds });
       onChanged();
     } catch (err) {
-      setLimitError(err instanceof ApiError ? err.message : "error guardando");
+      setLimitError(err instanceof ApiError ? err.message : t("errors.save"));
     } finally {
       setBusyLimit(false);
     }
@@ -446,7 +440,7 @@ function TenantRow({ tenant, onChanged }: { tenant: Tenant; onChanged: () => voi
   async function saveQuota() {
     const minutes = Number(quota);
     if (!Number.isInteger(minutes) || minutes < 1 || minutes > 1_666_666) {
-      setQuotaError("entero entre 1 y 1,666,666");
+      setQuotaError(t("admin.int_between", { min: 1, max: "1,666,666" }));
       return;
     }
     setBusyQuota(true);
@@ -455,7 +449,7 @@ function TenantRow({ tenant, onChanged }: { tenant: Tenant; onChanged: () => voi
       await api.updateTenant(tenant.id, { live_view_monthly_quota_seconds: minutes * 60 });
       onChanged();
     } catch (err) {
-      setQuotaError(err instanceof ApiError ? err.message : "error guardando");
+      setQuotaError(err instanceof ApiError ? err.message : t("errors.save"));
     } finally {
       setBusyQuota(false);
     }
@@ -471,7 +465,7 @@ function TenantRow({ tenant, onChanged }: { tenant: Tenant; onChanged: () => voi
   async function saveRetention() {
     const days = Number(retention);
     if (!Number.isInteger(days) || days < 7 || days > 730) {
-      setRetentionError("entero entre 7 y 730");
+      setRetentionError(t("admin.int_between", { min: 7, max: 730 }));
       return;
     }
     setBusyRetention(true);
@@ -480,7 +474,7 @@ function TenantRow({ tenant, onChanged }: { tenant: Tenant; onChanged: () => voi
       await api.updateTenant(tenant.id, { gps_retention_days: days });
       onChanged();
     } catch (err) {
-      setRetentionError(err instanceof ApiError ? err.message : "error guardando");
+      setRetentionError(err instanceof ApiError ? err.message : t("errors.save"));
     } finally {
       setBusyRetention(false);
     }
@@ -581,7 +575,7 @@ function WebhooksEnabledToggle({ tenant, onChanged }: { tenant: Tenant; onChange
       await api.updateTenant(tenant.id, { webhooks_enabled: !tenant.webhooks_enabled });
       onChanged();
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "error guardando");
+      setError(err instanceof ApiError ? err.message : t("errors.save"));
     } finally {
       setBusy(false);
     }
@@ -622,7 +616,7 @@ function BillingPeriodSelect({ tenant, onChanged }: { tenant: Tenant; onChanged:
       await api.updateTenant(tenant.id, { billing_period: period });
       onChanged();
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "error guardando");
+      setError(err instanceof ApiError ? err.message : t("errors.save"));
     } finally {
       setBusy(false);
     }
@@ -710,7 +704,7 @@ export function UsersSection({
       await api.updateUserStatus(u.id, u.status === "active" ? "disabled" : "active");
       reload();
     } catch (e) {
-      setStatusError(e instanceof Error ? e.message : "no se pudo cambiar el estado");
+      setStatusError(e instanceof Error ? e.message : t("errors.change_status"));
     } finally {
       setStatusBusyId(null);
     }
@@ -737,7 +731,7 @@ export function UsersSection({
       setResetDoneId(userId);
       setTimeout(() => setResetDoneId((id) => (id === userId ? null : id)), 5000);
     } catch (e) {
-      setStatusError(e instanceof ApiError ? e.message : "no se pudo restablecer la contraseña");
+      setStatusError(e instanceof ApiError ? e.message : t("errors.reset_password"));
     } finally {
       setResetBusyId(null);
     }
@@ -875,7 +869,7 @@ export function UsersSection({
                           </Button>
                         </div>
                         <p className="mt-1 text-xs text-ink-faint">
-                          Comunícale la nueva contraseña a {u.email} por fuera de la plataforma -- no hay envío de correo todavía.
+                          {t("admin.user_reset_pwd_note", { email: u.email })}
                         </p>
                       </td>
                     </tr>
@@ -936,7 +930,7 @@ function UserAssignmentPanel({ userId, tenantId, canManage }: { userId: string; 
         setSelectedDevices(new Set(a.device_ids));
         setSelectedGroups(new Set(a.device_group_ids));
       })
-      .catch((err) => setError(err instanceof ApiError ? err.message : "error cargando asignación"));
+      .catch((err) => setError(err instanceof ApiError ? err.message : t("errors.load_assignment")));
   }, [userId, tenantId]);
 
   function toggle(set: Set<string>, id: string, setter: (s: Set<string>) => void) {
@@ -958,7 +952,7 @@ function UserAssignmentPanel({ userId, tenantId, canManage }: { userId: string; 
       setAssignment(result);
       setSaved(true);
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "error guardando asignación");
+      setError(err instanceof ApiError ? err.message : t("errors.save_assignment"));
     } finally {
       setBusy(false);
     }
@@ -973,7 +967,7 @@ function UserAssignmentPanel({ userId, tenantId, canManage }: { userId: string; 
       setSettings(result);
     } catch (err) {
       setSettings(prev);
-      setError(err instanceof ApiError ? err.message : "error guardando preferencia");
+      setError(err instanceof ApiError ? err.message : t("errors.save_preference"));
     }
   }
 
@@ -1081,7 +1075,7 @@ function ApiKeysSubsection({ userId, devices, canManage }: { userId: string; dev
       setKeys((await api.listApiKeys(userId, { limit: 100 })).items);
       setError(null);
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "error cargando claves de API");
+      setError(err instanceof ApiError ? err.message : t("errors.load_api_keys"));
     }
   }
 
@@ -1095,7 +1089,7 @@ function ApiKeysSubsection({ userId, devices, canManage }: { userId: string; dev
       await api.revokeApiKey(userId, keyId);
       await reload();
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "error revocando la clave");
+      setError(err instanceof ApiError ? err.message : t("errors.revoke_key"));
     }
   }
 
@@ -1204,7 +1198,7 @@ function ApiKeyCreateForm({
 
   async function onSubmit() {
     if (!name.trim()) {
-      setError("ponle un nombre a la clave (para identificarla después)");
+      setError(t("admin.apikey_name_required"));
       return;
     }
     setBusy(true);
@@ -1217,7 +1211,7 @@ function ApiKeyCreateForm({
       });
       onCreated(created);
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "error creando la clave");
+      setError(err instanceof ApiError ? err.message : t("errors.create_key"));
     } finally {
       setBusy(false);
     }
@@ -1227,18 +1221,18 @@ function ApiKeyCreateForm({
     <div className="mb-2 space-y-2 rounded-md border border-line p-2">
       {error && <p className="text-xs text-red-400">{error}</p>}
       <Input
-        placeholder="Nombre (ej. Integración con sistema XYZ)"
+        placeholder={t("admin.apikey_name_placeholder")}
         value={name}
         onChange={(e) => setName(e.target.value)}
         className="text-xs"
       />
       <label className="flex items-center gap-1.5 text-xs text-ink">
         <input type="checkbox" checked={canWrite} onChange={(e) => setCanWrite(e.target.checked)} />
-        Permitir escritura (además de lectura) — sin marcar, la clave es de solo lectura
+        {t("admin.apikey_allow_write")}
       </label>
       <label className="flex items-center gap-1.5 text-xs text-ink">
         <input type="checkbox" checked={restrictDevices} onChange={(e) => setRestrictDevices(e.target.checked)} />
-        Acotar a dispositivos específicos (sin marcar, ve todo lo que este usuario ya ve)
+        {t("admin.apikey_restrict_devices")}
       </label>
       {/*
        * The field name could suggest a full sandbox, but a key "scoped to 0
@@ -1248,13 +1242,12 @@ function ApiKeyCreateForm({
        * of pretending a scope that does not exist.
        */}
       <p className="pl-4 text-[11px] text-ink-faint">
-        Esto acota solo telemetría (dispositivos, posiciones, alarmas, notificaciones) — vehículos, choferes y rutas
-        del tenant siguen visibles según el rol del usuario, sin importar esta selección.
+        {t("admin.apikey_scope_note")}
       </p>
       {restrictDevices && (
         <div className="flex flex-wrap gap-x-3 gap-y-1 pl-4">
           {devices.length === 0 ? (
-            <span className="text-xs text-ink-faint">Este tenant no tiene dispositivos.</span>
+            <span className="text-xs text-ink-faint">{t("admin.tenant_no_devices")}</span>
           ) : (
             devices.map((d) => (
               <label key={d.id} className="flex items-center gap-1.5 text-xs text-ink">
@@ -1311,7 +1304,7 @@ export function DeviceGroupsSection({ tenantId, canManage }: { tenantId: string;
       setShowCreate(false);
       reload();
     } catch (err) {
-      setFormError(err instanceof ApiError ? err.message : "error creando el grupo");
+      setFormError(err instanceof ApiError ? err.message : t("errors.create_group"));
     } finally {
       setBusy(false);
     }
@@ -1324,7 +1317,7 @@ export function DeviceGroupsSection({ tenantId, canManage }: { tenantId: string;
       setRenamingId(null);
       reload();
     } catch (err) {
-      setFormError(err instanceof ApiError ? err.message : "error renombrando el grupo");
+      setFormError(err instanceof ApiError ? err.message : t("errors.rename_group"));
     } finally {
       setBusy(false);
     }
@@ -1337,7 +1330,7 @@ export function DeviceGroupsSection({ tenantId, canManage }: { tenantId: string;
       if (expandedGroupId === id) setExpandedGroupId(null);
       reload();
     } catch (err) {
-      setFormError(err instanceof ApiError ? err.message : "error borrando el grupo");
+      setFormError(err instanceof ApiError ? err.message : t("errors.delete_group"));
     } finally {
       setBusy(false);
     }
@@ -1476,7 +1469,7 @@ function DeviceGroupMembersPicker({
     api
       .listDeviceGroupMembers(groupId)
       .then((ids) => setSelected(new Set(ids)))
-      .catch((err) => setError(err instanceof ApiError ? err.message : "error cargando miembros"));
+      .catch((err) => setError(err instanceof ApiError ? err.message : t("errors.load_members")));
   }, [groupId]);
 
   function toggle(id: string) {
@@ -1495,7 +1488,7 @@ function DeviceGroupMembersPicker({
       await api.replaceDeviceGroupMembers(groupId, Array.from(selected));
       onSaved();
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "error guardando miembros");
+      setError(err instanceof ApiError ? err.message : t("errors.save_members"));
     } finally {
       setBusy(false);
     }
@@ -1588,7 +1581,7 @@ function UserCreateForm({
       setDriverId("");
       onCreated();
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "error creando usuario");
+      setError(err instanceof ApiError ? err.message : t("errors.create_user"));
     } finally {
       setBusy(false);
     }
@@ -1599,7 +1592,7 @@ function UserCreateForm({
       {isPlatform && (
         <Select required value={tenantId} onChange={(e) => setTenantId(e.target.value)} className="col-span-2 sm:col-span-1">
           <option value="" disabled>
-            Tenant...
+            {t("admin.tenant_placeholder")}
           </option>
           {tenants.map((t) => (
             <option key={t.id} value={t.id}>
@@ -1611,7 +1604,7 @@ function UserCreateForm({
       <Select value={role} onChange={(e) => setRole(e.target.value as TenantRole)} className="col-span-2 sm:col-span-1">
         {TENANT_ROLES.map((r) => (
           <option key={r.value} value={r.value}>
-            {r.label}
+            {t(`roles.${r.value}`)}
           </option>
         ))}
       </Select>
@@ -1625,7 +1618,7 @@ function UserCreateForm({
       />
       <Input
         type="password"
-        placeholder="contraseña"
+        placeholder={t("login.password")}
         required
         value={password}
         onChange={(e) => setPassword(e.target.value)}
@@ -1634,7 +1627,7 @@ function UserCreateForm({
       {role === "driver" && (
         <Select required value={driverId} onChange={(e) => setDriverId(e.target.value)} className="col-span-2 sm:col-span-1">
           <option value="" disabled>
-            Chofer...
+            {t("admin.driver_placeholder")}
           </option>
           {drivers.map((d) => (
             <option key={d.id} value={d.id}>
@@ -1666,9 +1659,7 @@ function UserCreateForm({
 // it (over-engineering for a one-element list today), so it is kept in sync by
 // hand; adding a new event type requires touching both sides anyway (the
 // dispatcher in webhooks.py must also know how to emit it).
-const WEBHOOK_EVENT_TYPE_LABELS: Record<string, string> = {
-  device_alarm: "Alarma de dispositivo",
-};
+const WEBHOOK_EVENT_TYPES = ["device_alarm"];
 
 export function WebhookEndpointsSection({ tenantId, canManage }: { tenantId: string; canManage: boolean }) {
   const { t } = useTranslation();
@@ -1700,7 +1691,7 @@ export function WebhookEndpointsSection({ tenantId, canManage }: { tenantId: str
         delete next[id];
         return next;
       });
-      setActionError(err instanceof ApiError ? err.message : "error enviando la prueba");
+      setActionError(err instanceof ApiError ? err.message : t("errors.send_test"));
     }
   }
 
@@ -1710,7 +1701,7 @@ export function WebhookEndpointsSection({ tenantId, canManage }: { tenantId: str
       await api.updateWebhookEndpoint(endpoint.id, { enabled: !endpoint.enabled });
       reload();
     } catch (err) {
-      setActionError(err instanceof ApiError ? err.message : "error guardando");
+      setActionError(err instanceof ApiError ? err.message : t("errors.save"));
     }
   }
 
@@ -1721,7 +1712,7 @@ export function WebhookEndpointsSection({ tenantId, canManage }: { tenantId: str
       setJustCreated(rotated);
       reload();
     } catch (err) {
-      setActionError(err instanceof ApiError ? err.message : "error rotando el secreto");
+      setActionError(err instanceof ApiError ? err.message : t("errors.rotate_secret"));
     }
   }
 
@@ -1739,7 +1730,7 @@ export function WebhookEndpointsSection({ tenantId, canManage }: { tenantId: str
       if (expandedId === id) setExpandedId(null);
       reload();
     } catch (err) {
-      setActionError(err instanceof ApiError ? err.message : "error borrando el webhook");
+      setActionError(err instanceof ApiError ? err.message : t("errors.delete_webhook"));
     }
   }
 
@@ -1797,7 +1788,7 @@ export function WebhookEndpointsSection({ tenantId, canManage }: { tenantId: str
                 <div className="min-w-0">
                   <p className="truncate font-medium text-ink">{w.url}</p>
                   <p className="text-xs text-ink-faint">
-                    {w.event_types.map((tp) => WEBHOOK_EVENT_TYPE_LABELS[tp] ?? tp).join(", ")}
+                    {w.event_types.map((tp) => t(`admin.webhook_event_${tp}`, { defaultValue: tp })).join(", ")}
                   </p>
                 </div>
                 <div className="flex shrink-0 items-center gap-1.5">
@@ -1852,8 +1843,10 @@ export function WebhookEndpointsSection({ tenantId, canManage }: { tenantId: str
                     }`}
                   >
                     {r.success
-                      ? `Prueba entregada: HTTP ${r.status_code} en ${r.elapsed_ms} ms.`
-                      : `La prueba falló${r.status_code != null ? ` (HTTP ${r.status_code})` : ""}: ${r.error}`}
+                      ? t("admin.webhook_test_ok", { status: r.status_code, ms: r.elapsed_ms })
+                      : r.status_code != null
+                        ? t("admin.webhook_test_failed_http", { status: r.status_code, error: r.error })
+                        : t("admin.webhook_test_failed", { error: r.error })}
                   </div>
                 );
               })()}
@@ -1881,8 +1874,9 @@ function WebhookEndpointCreateForm({
   onCreated: (created: WebhookEndpointCreated) => void;
   onCancel: () => void;
 }) {
+  const { t } = useTranslation();
   const [url, setUrl] = useState("");
-  const [selectedEvents, setSelectedEvents] = useState<Set<string>>(new Set(Object.keys(WEBHOOK_EVENT_TYPE_LABELS)));
+  const [selectedEvents, setSelectedEvents] = useState<Set<string>>(new Set(WEBHOOK_EVENT_TYPES));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -1895,11 +1889,11 @@ function WebhookEndpointCreateForm({
 
   async function onSubmit() {
     if (!url.trim()) {
-      setError("la URL es obligatoria");
+      setError(t("admin.webhook_url_required"));
       return;
     }
     if (selectedEvents.size === 0) {
-      setError("selecciona al menos un tipo de evento");
+      setError(t("admin.webhook_event_required"));
       return;
     }
     setBusy(true);
@@ -1912,7 +1906,7 @@ function WebhookEndpointCreateForm({
       });
       onCreated(created);
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "error creando el webhook");
+      setError(err instanceof ApiError ? err.message : t("errors.create_webhook"));
     } finally {
       setBusy(false);
     }
@@ -1922,25 +1916,25 @@ function WebhookEndpointCreateForm({
     <div className="mb-3 space-y-2 rounded-md border border-line p-2">
       {error && <p className="text-xs text-red-400">{error}</p>}
       <Input
-        placeholder="https://tu-sistema.com/webhooks/openmdvr"
+        placeholder={t("admin.webhook_url_placeholder")}
         value={url}
         onChange={(e) => setUrl(e.target.value)}
         className="text-xs"
       />
       <div className="flex flex-wrap gap-x-4 gap-y-1">
-        {Object.entries(WEBHOOK_EVENT_TYPE_LABELS).map(([type, label]) => (
+        {WEBHOOK_EVENT_TYPES.map((type) => (
           <label key={type} className="flex items-center gap-1.5 text-xs text-ink">
             <input type="checkbox" checked={selectedEvents.has(type)} onChange={() => toggleEvent(type)} />
-            {label}
+            {t(`admin.webhook_event_${type}`)}
           </label>
         ))}
       </div>
       <div className="flex gap-2">
         <Button variant="secondary" className="px-2 py-1 text-xs" onClick={onSubmit} disabled={busy}>
-          Crear webhook
+          {t("admin.webhook_create")}
         </Button>
         <Button variant="ghost" className="px-2 py-1 text-xs" onClick={onCancel}>
-          Cancelar
+          {t("admin.cancel")}
         </Button>
       </div>
     </div>
@@ -1955,6 +1949,7 @@ const WEBHOOK_DELIVERY_STATUS_TONE: Record<WebhookDelivery["status"], BadgeTone>
 };
 
 function WebhookDeliveriesList({ endpointId }: { endpointId: string }) {
+  const { t } = useTranslation();
   const [deliveries, setDeliveries] = useState<WebhookDelivery[]>([]);
   const [error, setError] = useState<string | null>(null);
 
@@ -1969,7 +1964,7 @@ function WebhookDeliveriesList({ endpointId }: { endpointId: string }) {
           if (!cancelled) setDeliveries(r.items);
         })
         .catch((err) => {
-          if (!cancelled) setError(err instanceof ApiError ? err.message : "error cargando entregas");
+          if (!cancelled) setError(err instanceof ApiError ? err.message : t("errors.load_deliveries"));
         });
     load();
     const timer = setInterval(load, 10_000);
@@ -1980,7 +1975,7 @@ function WebhookDeliveriesList({ endpointId }: { endpointId: string }) {
   }, [endpointId]);
 
   if (error) return <p className="text-xs text-red-400">{error}</p>;
-  if (deliveries.length === 0) return <p className="text-xs text-ink-faint">Sin entregas todavía.</p>;
+  if (deliveries.length === 0) return <p className="text-xs text-ink-faint">{t("admin.webhook_no_deliveries")}</p>;
 
   return (
     <ul className="divide-y divide-line rounded-md border border-line text-xs">
@@ -1993,8 +1988,8 @@ function WebhookDeliveriesList({ endpointId }: { endpointId: string }) {
               {d.response_status_code != null && <span className="text-ink-faint">HTTP {d.response_status_code}</span>}
             </div>
             <p className="text-[11px] text-ink-dim">
-              {new Date(d.created_at).toLocaleString()} · intento {d.attempt_count}
-              {d.status === "pending" && d.attempt_count > 0 && ` · reintento ${new Date(d.next_attempt_at).toLocaleTimeString()}`}
+              {new Date(d.created_at).toLocaleString()} · {t("admin.webhook_attempt", { count: d.attempt_count })}
+              {d.status === "pending" && d.attempt_count > 0 && ` · ${t("admin.webhook_retry_at", { time: new Date(d.next_attempt_at).toLocaleTimeString() })}`}
             </p>
             {d.last_error && <p className="mt-0.5 text-[11px] break-words text-red-300">{d.last_error}</p>}
           </div>
@@ -2035,6 +2030,7 @@ export function VehiclesSection({
   ownTenantId: string | null;
   onChanged: () => void;
 }) {
+  const { t } = useTranslation();
   const { searchInput, setSearchInput, setOffset, page, error, reload } = usePaginatedResource<Vehicle>((p) =>
     api.listVehicles({ ...p, tenant_id: ownTenantId ?? undefined }),
   );
@@ -2062,16 +2058,16 @@ export function VehiclesSection({
         action={
           canManage && (
             <Button variant="secondary" className="px-2 py-1 text-xs" onClick={() => setShowCreate((v) => !v)}>
-              {showCreate ? "Cancelar" : "+ Nuevo vehículo"}
+              {showCreate ? t("admin.cancel") : t("admin.vehicle_new")}
             </Button>
           )
         }
       >
-        Vehículos
+        {t("admin.vehicles_title")}
       </CardTitle>
 
       <Input
-        placeholder="Buscar por placa, marca o modelo..."
+        placeholder={t("admin.vehicle_search")}
         value={searchInput}
         onChange={(e) => setSearchInput(e.target.value)}
         className="mb-3"
@@ -2093,15 +2089,15 @@ export function VehiclesSection({
       {error && <Alert>{error}</Alert>}
 
       {!page || page.items.length === 0 ? (
-        <EmptyState>Sin resultados.</EmptyState>
+        <EmptyState>{t("admin.no_results")}</EmptyState>
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead>
               <tr className="border-b border-line text-xs tracking-wide text-ink-faint uppercase">
-                <th className="py-1.5 pr-2 font-medium">Placa</th>
-                <th className="py-1.5 pr-2 font-medium">Vehículo</th>
-                <th className="py-1.5 pr-2 font-medium">Chofer actual</th>
+                <th className="py-1.5 pr-2 font-medium">{t("admin.plate")}</th>
+                <th className="py-1.5 pr-2 font-medium">{t("admin.col_vehicle")}</th>
+                <th className="py-1.5 pr-2 font-medium">{t("admin.col_current_driver")}</th>
                 {canManage && <th className="py-1.5 font-medium" />}
               </tr>
             </thead>
@@ -2128,7 +2124,7 @@ export function VehiclesSection({
                             }}
                             className="py-1 text-xs"
                           >
-                            <option value="">— sin asignar —</option>
+                            <option value="">{t("admin.unassigned")}</option>
                             {drivers.map((d) => (
                               <option key={d.id} value={d.id}>
                                 {d.name}
@@ -2143,7 +2139,7 @@ export function VehiclesSection({
                     {canManage && (
                       <td className="py-2">
                         <Button variant="ghost" onClick={() => setEditingId(v.id)} className="px-2 py-1 text-xs">
-                          Editar
+                          {t("admin.edit")}
                         </Button>
                       </td>
                     )}
@@ -2173,6 +2169,7 @@ function VehicleCreateForm({
   ownTenantId: string | null;
   onCreated: () => void;
 }) {
+  const { t } = useTranslation();
   const [tenantId, setTenantId] = useState(ownTenantId ?? "");
   const [fields, setFields] = useState<VehicleFormValues>(EMPTY_VEHICLE_FORM);
   const [busy, setBusy] = useState(false);
@@ -2199,7 +2196,7 @@ function VehicleCreateForm({
       setFields(EMPTY_VEHICLE_FORM);
       onCreated();
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "error creando vehículo");
+      setError(err instanceof ApiError ? err.message : t("errors.create_vehicle"));
     } finally {
       setBusy(false);
     }
@@ -2211,7 +2208,7 @@ function VehicleCreateForm({
         {!ownTenantId && (
           <Select required value={tenantId} onChange={(e) => setTenantId(e.target.value)} className="col-span-2 sm:col-span-1">
             <option value="" disabled>
-              Tenant...
+              {t("admin.tenant_placeholder")}
             </option>
             {tenants.map((t) => (
               <option key={t.id} value={t.id}>
@@ -2220,19 +2217,19 @@ function VehicleCreateForm({
             ))}
           </Select>
         )}
-        <Input placeholder="Placa" value={fields.plate} onChange={(e) => set("plate", e.target.value)} />
-        <Input placeholder="Marca" value={fields.make} onChange={(e) => set("make", e.target.value)} />
-        <Input placeholder="Modelo" value={fields.model} onChange={(e) => set("model", e.target.value)} />
-        <Input type="number" placeholder="Año" value={fields.year} onChange={(e) => set("year", e.target.value)} />
+        <Input placeholder={t("admin.plate")} value={fields.plate} onChange={(e) => set("plate", e.target.value)} />
+        <Input placeholder={t("admin.make")} value={fields.make} onChange={(e) => set("make", e.target.value)} />
+        <Input placeholder={t("admin.model")} value={fields.model} onChange={(e) => set("model", e.target.value)} />
+        <Input type="number" placeholder={t("admin.year")} value={fields.year} onChange={(e) => set("year", e.target.value)} />
         <Input
           type="number"
-          placeholder="Vel. máxima km/h (opcional)"
+          placeholder={t("admin.max_speed_optional")}
           value={fields.maxSpeedKmh}
           onChange={(e) => set("maxSpeedKmh", e.target.value)}
         />
       </div>
       <Button type="submit" disabled={busy}>
-        Dar de alta
+        {t("admin.register")}
       </Button>
       {error && <Alert>{error}</Alert>}
     </form>
@@ -2240,6 +2237,7 @@ function VehicleCreateForm({
 }
 
 function VehicleEditRow({ vehicle, onDone, onSaved }: { vehicle: Vehicle; onDone: () => void; onSaved: () => void }) {
+  const { t } = useTranslation();
   const [fields, setFields] = useState<VehicleFormValues>({
     plate: vehicle.plate ?? "",
     make: vehicle.make ?? "",
@@ -2270,7 +2268,7 @@ function VehicleEditRow({ vehicle, onDone, onSaved }: { vehicle: Vehicle; onDone
       onSaved();
       onDone();
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "error guardando");
+      setError(err instanceof ApiError ? err.message : t("errors.save"));
     } finally {
       setBusy(false);
     }
@@ -2281,23 +2279,23 @@ function VehicleEditRow({ vehicle, onDone, onSaved }: { vehicle: Vehicle; onDone
       <td colSpan={4} className="py-2">
         <div className="space-y-2 border border-brand-600/30 bg-surface-2 p-3">
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-            <Input placeholder="Placa" value={fields.plate} onChange={(e) => set("plate", e.target.value)} />
-            <Input placeholder="Marca" value={fields.make} onChange={(e) => set("make", e.target.value)} />
-            <Input placeholder="Modelo" value={fields.model} onChange={(e) => set("model", e.target.value)} />
-            <Input type="number" placeholder="Año" value={fields.year} onChange={(e) => set("year", e.target.value)} />
+            <Input placeholder={t("admin.plate")} value={fields.plate} onChange={(e) => set("plate", e.target.value)} />
+            <Input placeholder={t("admin.make")} value={fields.make} onChange={(e) => set("make", e.target.value)} />
+            <Input placeholder={t("admin.model")} value={fields.model} onChange={(e) => set("model", e.target.value)} />
+            <Input type="number" placeholder={t("admin.year")} value={fields.year} onChange={(e) => set("year", e.target.value)} />
             <Input
               type="number"
-              placeholder="Vel. máxima km/h"
+              placeholder={t("admin.max_speed")}
               value={fields.maxSpeedKmh}
               onChange={(e) => set("maxSpeedKmh", e.target.value)}
             />
           </div>
           <div className="flex items-center gap-2">
             <Button disabled={busy} onClick={save} className="px-3 py-1 text-xs">
-              Guardar
+              {t("admin.save")}
             </Button>
             <Button variant="secondary" onClick={onDone} className="px-3 py-1 text-xs">
-              Cancelar
+              {t("admin.cancel")}
             </Button>
             {error && <span className="text-xs text-red-300">{error}</span>}
           </div>
@@ -2328,6 +2326,7 @@ export function DriversSection({
   canManage: boolean;
   ownTenantId: string | null;
 }) {
+  const { t } = useTranslation();
   const { searchInput, setSearchInput, setOffset, page, error, reload } = usePaginatedResource<Driver>((p) =>
     api.listDrivers({ ...p, tenant_id: ownTenantId ?? undefined }),
   );
@@ -2340,16 +2339,16 @@ export function DriversSection({
         action={
           canManage && (
             <Button variant="secondary" className="px-2 py-1 text-xs" onClick={() => setShowCreate((v) => !v)}>
-              {showCreate ? "Cancelar" : "+ Nuevo chofer"}
+              {showCreate ? t("admin.cancel") : t("admin.driver_new")}
             </Button>
           )
         }
       >
-        Choferes
+        {t("admin.drivers_title")}
       </CardTitle>
 
       <Input
-        placeholder="Buscar por nombre, licencia o teléfono..."
+        placeholder={t("admin.driver_search")}
         value={searchInput}
         onChange={(e) => setSearchInput(e.target.value)}
         className="mb-3"
@@ -2371,15 +2370,15 @@ export function DriversSection({
       {error && <Alert>{error}</Alert>}
 
       {!page || page.items.length === 0 ? (
-        <EmptyState>Sin resultados.</EmptyState>
+        <EmptyState>{t("admin.no_results")}</EmptyState>
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead>
               <tr className="border-b border-line text-xs tracking-wide text-ink-faint uppercase">
-                <th className="py-1.5 pr-2 font-medium">Nombre</th>
-                <th className="py-1.5 pr-2 font-medium">Teléfono</th>
-                <th className="py-1.5 pr-2 font-medium">Vehículo actual</th>
+                <th className="py-1.5 pr-2 font-medium">{t("admin.name")}</th>
+                <th className="py-1.5 pr-2 font-medium">{t("admin.phone")}</th>
+                <th className="py-1.5 pr-2 font-medium">{t("admin.col_current_vehicle")}</th>
                 {canManage && <th className="py-1.5 font-medium" />}
               </tr>
             </thead>
@@ -2395,7 +2394,7 @@ export function DriversSection({
                     {canManage && (
                       <td className="py-2">
                         <Button variant="ghost" onClick={() => setEditingId(d.id)} className="px-2 py-1 text-xs">
-                          Editar
+                          {t("admin.edit")}
                         </Button>
                       </td>
                     )}
@@ -2425,6 +2424,7 @@ function DriverCreateForm({
   ownTenantId: string | null;
   onCreated: () => void;
 }) {
+  const { t } = useTranslation();
   const [tenantId, setTenantId] = useState(ownTenantId ?? "");
   const [fields, setFields] = useState<DriverFormValues>(EMPTY_DRIVER_FORM);
   const [busy, setBusy] = useState(false);
@@ -2448,7 +2448,7 @@ function DriverCreateForm({
       setFields(EMPTY_DRIVER_FORM);
       onCreated();
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "error creando chofer");
+      setError(err instanceof ApiError ? err.message : t("errors.create_driver"));
     } finally {
       setBusy(false);
     }
@@ -2460,7 +2460,7 @@ function DriverCreateForm({
         {!ownTenantId && (
           <Select required value={tenantId} onChange={(e) => setTenantId(e.target.value)} className="col-span-2 sm:col-span-1">
             <option value="" disabled>
-              Tenant...
+              {t("admin.tenant_placeholder")}
             </option>
             {tenants.map((t) => (
               <option key={t.id} value={t.id}>
@@ -2470,17 +2470,17 @@ function DriverCreateForm({
           </Select>
         )}
         <Input
-          placeholder="Nombre completo"
+          placeholder={t("admin.full_name")}
           required
           value={fields.name}
           onChange={(e) => set("name", e.target.value)}
           className="col-span-2 sm:col-span-1"
         />
-        <Input placeholder="Licencia" value={fields.license_number} onChange={(e) => set("license_number", e.target.value)} />
-        <Input placeholder="Teléfono" value={fields.phone} onChange={(e) => set("phone", e.target.value)} />
+        <Input placeholder={t("admin.license")} value={fields.license_number} onChange={(e) => set("license_number", e.target.value)} />
+        <Input placeholder={t("admin.phone")} value={fields.phone} onChange={(e) => set("phone", e.target.value)} />
       </div>
       <Button type="submit" disabled={busy}>
-        Dar de alta
+        {t("admin.register")}
       </Button>
       {error && <Alert>{error}</Alert>}
     </form>
@@ -2488,6 +2488,7 @@ function DriverCreateForm({
 }
 
 function DriverEditRow({ driver, onDone, onSaved }: { driver: Driver; onDone: () => void; onSaved: () => void }) {
+  const { t } = useTranslation();
   const [fields, setFields] = useState<DriverFormValues>({
     name: driver.name,
     license_number: driver.license_number ?? "",
@@ -2512,7 +2513,7 @@ function DriverEditRow({ driver, onDone, onSaved }: { driver: Driver; onDone: ()
       onSaved();
       onDone();
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "error guardando");
+      setError(err instanceof ApiError ? err.message : t("errors.save"));
     } finally {
       setBusy(false);
     }
@@ -2523,16 +2524,16 @@ function DriverEditRow({ driver, onDone, onSaved }: { driver: Driver; onDone: ()
       <td colSpan={4} className="py-2">
         <div className="space-y-2 border border-brand-600/30 bg-surface-2 p-3">
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-            <Input placeholder="Nombre" value={fields.name} onChange={(e) => set("name", e.target.value)} />
-            <Input placeholder="Licencia" value={fields.license_number} onChange={(e) => set("license_number", e.target.value)} />
-            <Input placeholder="Teléfono" value={fields.phone} onChange={(e) => set("phone", e.target.value)} />
+            <Input placeholder={t("admin.name")} value={fields.name} onChange={(e) => set("name", e.target.value)} />
+            <Input placeholder={t("admin.license")} value={fields.license_number} onChange={(e) => set("license_number", e.target.value)} />
+            <Input placeholder={t("admin.phone")} value={fields.phone} onChange={(e) => set("phone", e.target.value)} />
           </div>
           <div className="flex items-center gap-2">
             <Button disabled={busy} onClick={save} className="px-3 py-1 text-xs">
-              Guardar
+              {t("admin.save")}
             </Button>
             <Button variant="secondary" onClick={onDone} className="px-3 py-1 text-xs">
-              Cancelar
+              {t("admin.cancel")}
             </Button>
             {error && <span className="text-xs text-red-300">{error}</span>}
           </div>
@@ -2571,6 +2572,7 @@ export function DevicesSection({
   // contracted" above kept the old number until a full reload.
   onDeviceCreated?: () => void;
 }) {
+  const { t } = useTranslation();
   // Deactivated devices are hidden by default; the toggle shows them so they can
   // be reactivated. Ref: reload() is memoized by search/page and must read the
   // current value.
@@ -2611,24 +2613,24 @@ export function DevicesSection({
         action={
           isPlatform && (
             <Button variant="secondary" className="px-2 py-1 text-xs" onClick={() => setShowCreate((v) => !v)}>
-              {showCreate ? "Cancelar" : "+ Nueva unidad"}
+              {showCreate ? t("admin.cancel") : t("admin.device_new")}
             </Button>
           )
         }
       >
-        Dispositivos
+        {t("admin.devices_title")}
       </CardTitle>
 
       <div className="mb-3 flex flex-wrap items-center gap-3">
         <Input
-          placeholder="Buscar por etiqueta o terminal..."
+          placeholder={t("admin.device_search")}
           value={searchInput}
           onChange={(e) => setSearchInput(e.target.value)}
           className="min-w-0 flex-1"
         />
         <label className="flex shrink-0 cursor-pointer items-center gap-2 text-xs text-ink-dim select-none">
           <input type="checkbox" checked={showInactive} onChange={(e) => setShowInactive(e.target.checked)} className="h-4 w-4 accent-brand-600" />
-          Mostrar desactivados
+          {t("admin.show_disabled")}
         </label>
       </div>
 
@@ -2652,23 +2654,23 @@ export function DevicesSection({
       {error && <Alert>{error}</Alert>}
 
       {!page || page.items.length === 0 ? (
-        <EmptyState>Sin resultados.</EmptyState>
+        <EmptyState>{t("admin.no_results")}</EmptyState>
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead>
               <tr className="border-b border-line text-xs tracking-wide text-ink-faint uppercase">
-                <th className="py-1.5 pr-2 font-medium">Unidad</th>
+                <th className="py-1.5 pr-2 font-medium">{t("admin.col_unit")}</th>
                 {!ownTenantId && <th className="py-1.5 pr-2 font-medium">Tenant</th>}
-                <th className="py-1.5 pr-2 font-medium">Vehículo</th>
-                <th className="py-1.5 pr-2 font-medium">Conductor</th>
-                <th className="py-1.5 pr-2 font-medium">Protocolo</th>
-                <th className="py-1.5 pr-2 font-medium">Identificador</th>
-                <th className="py-1.5 pr-2 font-medium">Modelo</th>
-                <th className="py-1.5 pr-2 font-medium">SIM</th>
+                <th className="py-1.5 pr-2 font-medium">{t("admin.col_vehicle")}</th>
+                <th className="py-1.5 pr-2 font-medium">{t("admin.col_driver")}</th>
+                <th className="py-1.5 pr-2 font-medium">{t("admin.col_protocol")}</th>
+                <th className="py-1.5 pr-2 font-medium">{t("admin.col_identifier")}</th>
+                <th className="py-1.5 pr-2 font-medium">{t("admin.model")}</th>
+                <th className="py-1.5 pr-2 font-medium">{t("admin.col_sim")}</th>
                 <th className="py-1.5 pr-2 font-medium">
                   <span className="inline-flex items-center gap-1">
-                    Visto
+                    {t("admin.col_seen")}
                     <Tooltip label={livenessTooltip(offlineThresholdSeconds)}>
                       <span className="text-[10px] normal-case text-ink-faint">ⓘ</span>
                     </Tooltip>
@@ -2698,7 +2700,7 @@ export function DevicesSection({
                       {d.status !== "active" && (
                         <div>
                           <Badge tone={d.status === "maintenance" ? "warning" : "muted"}>
-                            {d.status === "maintenance" ? "En mantenimiento" : "Inactivo"}
+                            {d.status === "maintenance" ? t("admin.status_maintenance") : t("admin.status_inactive")}
                           </Badge>
                         </div>
                       )}
@@ -2709,7 +2711,7 @@ export function DevicesSection({
                       {vehicle ? [vehicle.make, vehicle.model, vehicle.year].filter(Boolean).join(" ") || "—" : "—"}
                     </td>
                     <td className="py-2 pr-2 text-xs text-ink-dim">{vehicle?.current_driver_name || "—"}</td>
-                    <td className="py-2 pr-2 text-xs text-ink-dim">{PROTOCOL_LABEL[d.protocol]}</td>
+                    <td className="py-2 pr-2 text-xs text-ink-dim">{t(`protocol.${d.protocol}`)}</td>
                     <td className="font-data py-2 pr-2 text-xs text-ink-dim">
                       {usesGT06Imei(d.protocol) ? d.gt06_imei : d.jt808_terminal_id}
                     </td>
@@ -2732,7 +2734,7 @@ export function DevicesSection({
                       <td className="py-2">
                         <div className="flex items-center gap-1">
                           <Button variant="ghost" onClick={() => setEditingId(d.id)} className="px-2 py-1 text-xs">
-                            Editar
+                            {t("admin.edit")}
                           </Button>
                           {/*
                            * GT06 configuration commands
@@ -2745,7 +2747,7 @@ export function DevicesSection({
                               to={`/admin/devices/${d.id}/config-commands?device_label=${encodeURIComponent(d.label)}`}
                               className="px-2 py-1 text-xs font-medium text-brand-500 hover:underline"
                             >
-                              Configurar
+                              {t("admin.configure")}
                             </Link>
                           )}
                         </div>
@@ -2777,12 +2779,7 @@ export function DevicesSection({
 type OnboardStep = "device" | "vehicle" | "driver" | "group";
 type OnboardChoice = "none" | "existing" | "new";
 
-const ONBOARD_STEPS: { id: OnboardStep; label: string }[] = [
-  { id: "device", label: "Dispositivo" },
-  { id: "vehicle", label: "Vehículo" },
-  { id: "driver", label: "Chofer" },
-  { id: "group", label: "Grupo" },
-];
+const ONBOARD_STEPS: OnboardStep[] = ["device", "vehicle", "driver", "group"];
 
 function OnboardStepPicker({
   value,
@@ -2835,6 +2832,7 @@ function DeviceOnboardingWizard({
   onCreated: () => void;
   onVehicleCreated?: () => void;
 }) {
+  const { t } = useTranslation();
   const [step, setStep] = useState<OnboardStep>("device");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -2905,7 +2903,7 @@ function DeviceOnboardingWizard({
     setError(null);
     if (vehicleChoice === "new") {
       if (!newVehiclePlate && !newVehicleMake && !newVehicleModel) {
-        setError('Completa al menos un dato del vehículo, o elige "Sin vehículo por ahora".');
+        setError(t("admin.onboard_vehicle_required"));
         return;
       }
       setBusy(true);
@@ -2922,14 +2920,14 @@ function DeviceOnboardingWizard({
         onVehicleCreated?.();
         setStep("driver");
       } catch (err) {
-        setError(err instanceof ApiError ? err.message : "error creando vehículo");
+        setError(err instanceof ApiError ? err.message : t("errors.create_vehicle"));
       } finally {
         setBusy(false);
       }
       return;
     }
     if (vehicleChoice === "existing" && !vehicleId) {
-      setError('Elige un vehículo, o cambia a "Sin vehículo por ahora".');
+      setError(t("admin.onboard_vehicle_pick"));
       return;
     }
     setStep("driver");
@@ -2943,7 +2941,7 @@ function DeviceOnboardingWizard({
     }
     if (driverChoice === "new") {
       if (!newDriverName) {
-        setError('El chofer necesita al menos un nombre, o elige "Sin chofer por ahora".');
+        setError(t("admin.onboard_driver_required"));
         return;
       }
       setBusy(true);
@@ -2961,7 +2959,7 @@ function DeviceOnboardingWizard({
         onVehicleCreated?.();
         setStep("group");
       } catch (err) {
-        setError(err instanceof ApiError ? err.message : "error creando/asignando chofer");
+        setError(err instanceof ApiError ? err.message : t("errors.create_assign_driver"));
       } finally {
         setBusy(false);
       }
@@ -2969,7 +2967,7 @@ function DeviceOnboardingWizard({
     }
     if (driverChoice === "existing") {
       if (!driverId) {
-        setError('Elige un chofer, o cambia a "Sin chofer por ahora".');
+        setError(t("admin.onboard_driver_pick"));
         return;
       }
       setBusy(true);
@@ -2978,7 +2976,7 @@ function DeviceOnboardingWizard({
         onVehicleCreated?.(); // same reason as above
         setStep("group");
       } catch (err) {
-        setError(err instanceof ApiError ? err.message : "error asignando chofer");
+        setError(err instanceof ApiError ? err.message : t("errors.assign_driver"));
       } finally {
         setBusy(false);
       }
@@ -2990,11 +2988,11 @@ function DeviceOnboardingWizard({
   async function finish() {
     setError(null);
     if (groupChoice === "existing" && !groupId) {
-      setError('Elige un grupo, o cambia a "Sin grupo por ahora".');
+      setError(t("admin.onboard_group_pick"));
       return;
     }
     if (groupChoice === "new" && !newGroupName) {
-      setError('El grupo necesita un nombre, o elige "Sin grupo por ahora".');
+      setError(t("admin.onboard_group_required"));
       return;
     }
     setBusy(true);
@@ -3024,21 +3022,21 @@ function DeviceOnboardingWizard({
 
       onCreated();
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "error creando dispositivo");
+      setError(err instanceof ApiError ? err.message : t("errors.create_device"));
     } finally {
       setBusy(false);
     }
   }
 
-  const stepIndex = ONBOARD_STEPS.findIndex((s) => s.id === step);
+  const stepIndex = ONBOARD_STEPS.indexOf(step);
 
   return (
     <div className="space-y-3 border border-line bg-surface-2 p-3">
       <div className="flex flex-wrap items-center gap-1 text-xs text-ink-faint">
         {ONBOARD_STEPS.map((s, i) => (
-          <span key={s.id} className={`flex items-center gap-1 ${i === stepIndex ? "font-semibold text-brand-500" : ""}`}>
+          <span key={s} className={`flex items-center gap-1 ${i === stepIndex ? "font-semibold text-brand-500" : ""}`}>
             {i > 0 && <span className="px-0.5 text-ink-faint">→</span>}
-            {i + 1}. {s.label}
+            {i + 1}. {t(`admin.onboard_step_${s}`)}
           </span>
         ))}
       </div>
@@ -3063,7 +3061,7 @@ function DeviceOnboardingWizard({
                 className="col-span-2 sm:col-span-1"
               >
                 <option value="" disabled>
-                  Tenant...
+                  {t("admin.tenant_placeholder")}
                 </option>
                 {tenants.map((t) => (
                   <option key={t.id} value={t.id}>
@@ -3080,28 +3078,28 @@ function DeviceOnboardingWizard({
               }}
               className="col-span-2 sm:col-span-1"
             >
-              <option value="jt808">{PROTOCOL_LABEL.jt808}</option>
-              <option value="gt06">{PROTOCOL_LABEL.gt06}</option>
-              <option value="gt06_video">{PROTOCOL_LABEL.gt06_video}</option>
+              <option value="jt808">{t("protocol.jt808")}</option>
+              <option value="gt06">{t("protocol.gt06")}</option>
+              <option value="gt06_video">{t("protocol.gt06_video")}</option>
             </Select>
             <Input
-              placeholder={protocol === "jt808" ? "jt808_terminal_id" : "IMEI (15 dígitos)"}
+              placeholder={protocol === "jt808" ? "jt808_terminal_id" : t("admin.imei_placeholder")}
               required
               value={identifier}
               onChange={(e) => setIdentifier(e.target.value)}
               pattern={usesGT06Imei(protocol) ? "[0-9]{15}" : undefined}
-              title={usesGT06Imei(protocol) ? "15 dígitos" : undefined}
+              title={usesGT06Imei(protocol) ? t("admin.imei_digits") : undefined}
               className="col-span-2 sm:col-span-1"
             />
             <Input
-              placeholder="Etiqueta (p.ej. Camión 12)"
+              placeholder={t("admin.device_label_placeholder")}
               required
               value={label}
               onChange={(e) => setLabel(e.target.value)}
               className="col-span-2 sm:col-span-1"
             />
             <Select value={deviceModelId} onChange={(e) => setDeviceModelId(e.target.value)} className="col-span-2 sm:col-span-1">
-              <option value="">Sin modelo</option>
+              <option value="">{t("admin.no_model")}</option>
               {protocolModels.map((m) => (
                 <option key={m.id} value={m.id}>
                   {m.name}
@@ -3109,20 +3107,20 @@ function DeviceOnboardingWizard({
               ))}
             </Select>
             <Input
-              placeholder="Número de SIM"
+              placeholder={t("admin.sim_number")}
               value={simNumber}
               onChange={(e) => setSimNumber(e.target.value)}
               className="col-span-2 sm:col-span-1"
             />
             <Input
-              placeholder="Operadora (AT&T, Verizon...)"
+              placeholder={t("admin.sim_carrier_placeholder")}
               value={simCarrier}
               onChange={(e) => setSimCarrier(e.target.value)}
               className="col-span-2 sm:col-span-1"
             />
           </div>
 
-          <Field label="Notas">
+          <Field label={t("admin.notes")}>
             <textarea
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
@@ -3132,28 +3130,28 @@ function DeviceOnboardingWizard({
           </Field>
 
           <Button type="submit" disabled={!tenantId} className="px-3 py-1 text-xs">
-            Siguiente: vehículo →
+            {t("admin.onboard_next_vehicle")}
           </Button>
         </form>
       )}
 
       {step === "vehicle" && (
         <div className="space-y-2">
-          <p className="text-xs text-ink-dim">¿A qué vehículo pertenece esta unidad?</p>
+          <p className="text-xs text-ink-dim">{t("admin.onboard_vehicle_question")}</p>
           <OnboardStepPicker
             value={vehicleChoice}
             onChange={(c) => {
               setVehicleChoice(c);
               if (c !== "existing") setVehicleId("");
             }}
-            noneLabel="Sin vehículo por ahora"
+            noneLabel={t("admin.onboard_no_vehicle")}
             existingLabel="Elegir existente"
-            newLabel="+ Nuevo vehículo"
+            newLabel={t("admin.vehicle_new")}
           />
 
           {vehicleChoice === "existing" && (
             <Select value={vehicleId} onChange={(e) => setVehicleId(e.target.value)}>
-              <option value="">Selecciona un vehículo...</option>
+              <option value="">{t("admin.onboard_select_vehicle")}</option>
               {tenantVehicles.map((v) => (
                 <option key={v.id} value={v.id}>
                   {[v.plate, v.make, v.model].filter(Boolean).join(" ") || v.id}
@@ -3164,19 +3162,19 @@ function DeviceOnboardingWizard({
 
           {vehicleChoice === "new" && (
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-              <Input placeholder="Placa" value={newVehiclePlate} onChange={(e) => setNewVehiclePlate(e.target.value)} />
-              <Input placeholder="Marca" value={newVehicleMake} onChange={(e) => setNewVehicleMake(e.target.value)} />
-              <Input placeholder="Modelo" value={newVehicleModel} onChange={(e) => setNewVehicleModel(e.target.value)} />
-              <Input placeholder="Año" type="number" value={newVehicleYear} onChange={(e) => setNewVehicleYear(e.target.value)} />
+              <Input placeholder={t("admin.plate")} value={newVehiclePlate} onChange={(e) => setNewVehiclePlate(e.target.value)} />
+              <Input placeholder={t("admin.make")} value={newVehicleMake} onChange={(e) => setNewVehicleMake(e.target.value)} />
+              <Input placeholder={t("admin.model")} value={newVehicleModel} onChange={(e) => setNewVehicleModel(e.target.value)} />
+              <Input placeholder={t("admin.year")} type="number" value={newVehicleYear} onChange={(e) => setNewVehicleYear(e.target.value)} />
             </div>
           )}
 
           <div className="flex gap-2">
             <Button variant="secondary" className="px-3 py-1 text-xs" onClick={() => setStep("device")}>
-              ← Atrás
+              {t("admin.back")}
             </Button>
             <Button disabled={busy} className="px-3 py-1 text-xs" onClick={confirmVehicleStep}>
-              {vehicleChoice === "new" ? "Crear vehículo y continuar →" : "Siguiente: chofer →"}
+              {vehicleChoice === "new" ? t("admin.onboard_create_vehicle_continue") : t("admin.onboard_next_driver")}
             </Button>
           </div>
         </div>
@@ -3186,25 +3184,24 @@ function DeviceOnboardingWizard({
         <div className="space-y-2">
           {!vehicleId ? (
             <p className="text-xs text-ink-faint">
-              Sin vehículo asignado todavía -- un chofer se asigna al vehículo, no directo a la unidad. Vuelve al paso
-              anterior si quieres asignar un vehículo primero.
+              {t("admin.onboard_no_vehicle_note")}
             </p>
           ) : (
             <>
-              <p className="text-xs text-ink-dim">¿Quién conduce este vehículo?</p>
+              <p className="text-xs text-ink-dim">{t("admin.onboard_driver_question")}</p>
               <OnboardStepPicker
                 value={driverChoice}
                 onChange={(c) => {
                   setDriverChoice(c);
                   if (c !== "existing") setDriverId("");
                 }}
-                noneLabel="Sin chofer por ahora"
+                noneLabel={t("admin.onboard_no_driver")}
                 existingLabel="Elegir existente"
-                newLabel="+ Nuevo chofer"
+                newLabel={t("admin.driver_new")}
               />
               {driverChoice === "existing" && (
                 <Select value={driverId} onChange={(e) => setDriverId(e.target.value)}>
-                  <option value="">Selecciona un chofer...</option>
+                  <option value="">{t("admin.onboard_select_driver")}</option>
                   {drivers.map((d) => (
                     <option key={d.id} value={d.id}>
                       {d.name}
@@ -3214,19 +3211,19 @@ function DeviceOnboardingWizard({
               )}
               {driverChoice === "new" && (
                 <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-                  <Input placeholder="Nombre completo" value={newDriverName} onChange={(e) => setNewDriverName(e.target.value)} />
-                  <Input placeholder="Licencia" value={newDriverLicense} onChange={(e) => setNewDriverLicense(e.target.value)} />
-                  <Input placeholder="Teléfono" value={newDriverPhone} onChange={(e) => setNewDriverPhone(e.target.value)} />
+                  <Input placeholder={t("admin.full_name")} value={newDriverName} onChange={(e) => setNewDriverName(e.target.value)} />
+                  <Input placeholder={t("admin.license")} value={newDriverLicense} onChange={(e) => setNewDriverLicense(e.target.value)} />
+                  <Input placeholder={t("admin.phone")} value={newDriverPhone} onChange={(e) => setNewDriverPhone(e.target.value)} />
                 </div>
               )}
             </>
           )}
           <div className="flex gap-2">
             <Button variant="secondary" className="px-3 py-1 text-xs" onClick={() => setStep("vehicle")}>
-              ← Atrás
+              {t("admin.back")}
             </Button>
             <Button disabled={busy} className="px-3 py-1 text-xs" onClick={confirmDriverStep}>
-              Siguiente: grupo →
+              {t("admin.onboard_next_group")}
             </Button>
           </div>
         </div>
@@ -3234,20 +3231,20 @@ function DeviceOnboardingWizard({
 
       {step === "group" && (
         <div className="space-y-2">
-          <p className="text-xs text-ink-dim">¿Pertenece a algún grupo de dispositivos?</p>
+          <p className="text-xs text-ink-dim">{t("admin.onboard_group_question")}</p>
           <OnboardStepPicker
             value={groupChoice}
             onChange={(c) => {
               setGroupChoice(c);
               if (c !== "existing") setGroupId("");
             }}
-            noneLabel="Sin grupo por ahora"
+            noneLabel={t("admin.onboard_no_group")}
             existingLabel="Elegir existente"
-            newLabel="+ Nuevo grupo"
+            newLabel={t("admin.onboard_new_group")}
           />
           {groupChoice === "existing" && (
             <Select value={groupId} onChange={(e) => setGroupId(e.target.value)}>
-              <option value="">Selecciona un grupo...</option>
+              <option value="">{t("admin.onboard_select_group")}</option>
               {groups.map((g) => (
                 <option key={g.id} value={g.id}>
                   {g.name} ({g.device_count})
@@ -3256,14 +3253,14 @@ function DeviceOnboardingWizard({
             </Select>
           )}
           {groupChoice === "new" && (
-            <Input placeholder="Nombre del grupo" value={newGroupName} onChange={(e) => setNewGroupName(e.target.value)} />
+            <Input placeholder={t("admin.group_name")} value={newGroupName} onChange={(e) => setNewGroupName(e.target.value)} />
           )}
           <div className="flex gap-2">
             <Button variant="secondary" className="px-3 py-1 text-xs" onClick={() => setStep("driver")}>
-              ← Atrás
+              {t("admin.back")}
             </Button>
             <Button disabled={busy} className="px-3 py-1 text-xs" onClick={finish}>
-              Crear dispositivo
+              {t("admin.create_device")}
             </Button>
           </div>
         </div>
@@ -3285,6 +3282,7 @@ function DeviceEditRow({
   onDone: () => void;
   onSaved: () => void;
 }) {
+  const { t } = useTranslation();
   const [label, setLabel] = useState(device.label);
   const [vehicleId, setVehicleId] = useState(device.vehicle_id ?? "");
   const [notes, setNotes] = useState(device.notes ?? "");
@@ -3329,7 +3327,7 @@ function DeviceEditRow({
       onSaved();
       onDone();
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "error guardando");
+      setError(err instanceof ApiError ? err.message : t("errors.save"));
     } finally {
       setBusy(false);
     }
@@ -3340,9 +3338,9 @@ function DeviceEditRow({
       <td colSpan={9} className="py-2">
         <div className="space-y-2 border border-brand-600/30 bg-surface-2 p-3">
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-            <Input placeholder="Etiqueta" value={label} onChange={(e) => setLabel(e.target.value)} />
+            <Input placeholder={t("admin.device_label")} value={label} onChange={(e) => setLabel(e.target.value)} />
             <Select value={vehicleId} onChange={(e) => setVehicleId(e.target.value)} className="col-span-2 sm:col-span-1">
-              <option value="">Sin vehículo</option>
+              <option value="">{t("admin.no_vehicle")}</option>
               {tenantVehicles.map((v) => (
                 <option key={v.id} value={v.id}>
                   {[v.plate, v.make, v.model].filter(Boolean).join(" ") || v.id}
@@ -3350,12 +3348,12 @@ function DeviceEditRow({
               ))}
             </Select>
             <Select value={devStatus} onChange={(e) => setDevStatus(e.target.value)}>
-              <option value="active">Activo</option>
-              <option value="inactive">Inactivo (desactivado)</option>
-              <option value="maintenance">En mantenimiento</option>
+              <option value="active">{t("admin.status_active")}</option>
+              <option value="inactive">{t("admin.status_inactive_disabled")}</option>
+              <option value="maintenance">{t("admin.status_maintenance")}</option>
             </Select>
             <Select value={deviceModelId} onChange={(e) => setDeviceModelId(e.target.value)}>
-              <option value="">Sin modelo</option>
+              <option value="">{t("admin.no_model")}</option>
               {deviceModels
                 .filter((m) => m.protocol === device.protocol)
                 .map((m) => (
@@ -3364,49 +3362,47 @@ function DeviceEditRow({
                   </option>
                 ))}
             </Select>
-            <Input placeholder="Número de SIM" value={simNumber} onChange={(e) => setSimNumber(e.target.value)} />
-            <Input placeholder="Operadora (AT&T, Verizon...)" value={simCarrier} onChange={(e) => setSimCarrier(e.target.value)} />
+            <Input placeholder={t("admin.sim_number")} value={simNumber} onChange={(e) => setSimNumber(e.target.value)} />
+            <Input placeholder={t("admin.sim_carrier_placeholder")} value={simCarrier} onChange={(e) => setSimCarrier(e.target.value)} />
             <Input
               type="number"
               min={0}
               step="0.01"
-              placeholder="Costo del plan (MXN/mes)"
+              placeholder={t("admin.sim_cost_placeholder")}
               value={simPlanCost}
               onChange={(e) => setSimPlanCost(e.target.value)}
             />
             <Input
               type="number"
               min={0}
-              placeholder="Tope contratado (MB/mes)"
+              placeholder={t("admin.sim_cap_placeholder")}
               value={simPlanCapMb}
               onChange={(e) => setSimPlanCapMb(e.target.value)}
             />
           </div>
           <p className="text-xs text-ink-faint">
-            Costo y tope de la línea son exclusivos de plataforma -- se leen en Facturación → Consumo de SIM, nunca
-            visibles para el tenant.
+            {t("admin.sim_cost_note")}
           </p>
           {devStatus !== "active" && (
             <p className="text-xs text-ink-faint">
-              Un dispositivo no activo no puede iniciar video en vivo ni recibir comandos remotos, y libera su cupo de
-              facturación para dar de alta otro en su lugar.
+              {t("admin.inactive_device_note")}
             </p>
           )}
           {canChangeProtocol && (
             <div className="flex items-center gap-2">
               <Select value={protocol} onChange={(e) => setProtocol(e.target.value as "gt06" | "gt06_video")} className="max-w-xs">
                 <option value="gt06">GT06 (GPS)</option>
-                <option value="gt06_video">GT06 + video (JC261/JC400)</option>
+                <option value="gt06_video">{t("protocol.gt06_video")}</option>
               </Select>
               {protocol !== device.protocol && (
                 <p className="text-xs text-ink-faint">
-                  Mismo IMEI ({device.gt06_imei}) — solo cambia si cuenta como cámara o como GPS para el cupo/facturación.
+                  {t("admin.protocol_change_note", { imei: device.gt06_imei })}
                 </p>
               )}
             </div>
           )}
           <textarea
-            placeholder="Notas"
+            placeholder={t("admin.notes")}
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
             rows={2}
@@ -3414,10 +3410,10 @@ function DeviceEditRow({
           />
           <div className="flex items-center gap-2">
             <Button disabled={busy} onClick={save} className="px-3 py-1 text-xs">
-              Guardar
+              {t("admin.save")}
             </Button>
             <Button variant="secondary" onClick={onDone} className="px-3 py-1 text-xs">
-              Cancelar
+              {t("admin.cancel")}
             </Button>
             {error && <span className="text-xs text-red-300">{error}</span>}
           </div>
@@ -3442,6 +3438,7 @@ export function BrandingSection({
   isPlatform: boolean;
   ownTenantId: string | null;
 }) {
+  const { t } = useTranslation();
   // A tenant_admin only edits ITS OWN tenant (no picker); the platform chooses
   // which tenant to configure -- same as UsersSection choosing which tenant to
   // add a user to. `tenants` arrives empty on the first render (loaded async in
@@ -3462,13 +3459,13 @@ export function BrandingSection({
 
   return (
     <Card>
-      <CardTitle>Marca y política</CardTitle>
+      <CardTitle>{t("admin.branding_title")}</CardTitle>
       {isPlatform && (
         <div className="mb-3">
           <Field label="Tenant">
             <Select value={selectedId} onChange={(e) => setSelectedId(e.target.value)}>
               <option value="" disabled>
-                Selecciona...
+                {t("admin.select_placeholder")}
               </option>
               {tenants.map((t) => (
                 <option key={t.id} value={t.id}>
@@ -3479,12 +3476,13 @@ export function BrandingSection({
           </Field>
         </div>
       )}
-      {tenant ? <BrandingForm key={tenant.id} tenant={tenant} /> : <EmptyState>Sin tenant seleccionado.</EmptyState>}
+      {tenant ? <BrandingForm key={tenant.id} tenant={tenant} /> : <EmptyState>{t("admin.no_tenant_selected")}</EmptyState>}
     </Card>
   );
 }
 
 function BrandingForm({ tenant }: { tenant: Tenant }) {
+  const { t } = useTranslation();
   const [displayName, setDisplayName] = useState(tenant.display_name ?? "");
   const [logoUrl, setLogoUrl] = useState(tenant.logo_url ?? "");
   const [hasMealWindow, setHasMealWindow] = useState(
@@ -3512,7 +3510,7 @@ function BrandingForm({ tenant }: { tenant: Tenant }) {
       });
       setSaved(true);
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "error guardando la configuración");
+      setError(err instanceof ApiError ? err.message : t("errors.save_config"));
     } finally {
       setBusy(false);
     }
@@ -3521,33 +3519,32 @@ function BrandingForm({ tenant }: { tenant: Tenant }) {
   return (
     <div className="space-y-4">
       {error && <Alert>{error}</Alert>}
-      {saved && !error && <Alert variant="info">Guardado.</Alert>}
+      {saved && !error && <Alert variant="info">{t("admin.saved")}</Alert>}
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <Field label="Nombre de marca">
+        <Field label={t("admin.brand_name")}>
           <Input
-            placeholder="OpenMDVR (por defecto)"
+            placeholder={t("admin.brand_name_placeholder")}
             value={displayName}
             onChange={(e) => setDisplayName(e.target.value)}
           />
         </Field>
-        <Field label="URL del logo">
+        <Field label={t("admin.logo_url")}>
           <Input placeholder="https://..." value={logoUrl} onChange={(e) => setLogoUrl(e.target.value)} />
         </Field>
       </div>
       <p className="text-xs text-ink-faint">
-        Se muestran en el rail de escritorio y en la app de chofer una vez que el usuario inicia sesión — sin subida
-        de archivo todavía, pega la URL de una imagen que ya tengas alojada en otro lado.
+        {t("admin.branding_note")}
       </p>
 
       <div className="space-y-2 border-t border-line pt-3">
         <label className="flex items-center gap-2 text-sm text-ink-dim">
           <input type="checkbox" checked={hasMealWindow} onChange={(e) => setHasMealWindow(e.target.checked)} />
-          Restringir horario para salir a comer
+          {t("admin.meal_window")}
         </label>
         {hasMealWindow && (
           <div className="grid grid-cols-2 gap-3 sm:max-w-xs">
-            <Field label="Desde (UTC)">
+            <Field label={t("admin.from_utc")}>
               <input
                 type="time"
                 value={mealStart}
@@ -3555,7 +3552,7 @@ function BrandingForm({ tenant }: { tenant: Tenant }) {
                 className="block w-full rounded-sm border border-line-strong bg-surface-2 px-2.5 py-1.5 text-sm text-ink outline-none focus:border-brand-600 focus:ring-1 focus:ring-brand-600"
               />
             </Field>
-            <Field label="Hasta (UTC)">
+            <Field label={t("admin.to_utc")}>
               <input
                 type="time"
                 value={mealEnd}
@@ -3570,7 +3567,7 @@ function BrandingForm({ tenant }: { tenant: Tenant }) {
       <div className="space-y-2 border-t border-line pt-3">
         <label className="flex items-center gap-2 text-sm text-ink-dim">
           <input type="checkbox" checked={hasMaxHours} onChange={(e) => setHasMaxHours(e.target.checked)} />
-          Máximo de horas por turno
+          {t("admin.max_shift_hours")}
         </label>
         {hasMaxHours && (
           <div className="sm:max-w-[140px]">
@@ -3587,12 +3584,11 @@ function BrandingForm({ tenant }: { tenant: Tenant }) {
       </div>
 
       <p className="text-xs text-ink-faint">
-        Fuera de rango o pasado el máximo NUNCA bloquea el registro real de turno de un chofer — genera una alerta
-        para revisar en Operación.
+        {t("admin.shift_policy_note")}
       </p>
 
       <Button disabled={busy} onClick={save} className="px-3 py-1 text-xs">
-        {busy ? "Guardando..." : "Guardar"}
+        {busy ? t("admin.saving") : t("admin.save")}
       </Button>
     </div>
   );

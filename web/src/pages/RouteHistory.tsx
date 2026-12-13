@@ -16,7 +16,7 @@ import {
 } from "../lib/api";
 import { Alert, Button, Skeleton } from "../components/ui";
 import { HotlinePolyline, HOTLINE_MAX_KMH, HOTLINE_MIN_KMH, HOTLINE_PALETTE } from "../components/HotlinePolyline";
-import { AlarmClipPlayer, CLIP_STATUS_LABEL } from "../components/AlarmClipPlayer";
+import { AlarmClipPlayer, clipStatusLabel } from "../components/AlarmClipPlayer";
 import { alarmTypeLabel } from "../lib/alarmLabels";
 import { MapBaseLayer, MapStyleSwitcher } from "../components/MapBaseLayer";
 import { useGeofenceOverlay } from "../lib/useGeofenceOverlay";
@@ -180,6 +180,7 @@ function SpeedLegend() {
 }
 
 function EventClip({ event }: { event: RouteHistoryEvent }) {
+  const { t } = useTranslation();
   const [clip, setClip] = useState<AlarmVideoClip | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -190,7 +191,7 @@ function EventClip({ event }: { event: RouteHistoryEvent }) {
     try {
       setClip(await api.getAlarmClip(event.id));
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "error cargando el clip");
+      setError(err instanceof ApiError ? err.message : t("route_history.clip_error"));
     } finally {
       setLoading(false);
     }
@@ -199,14 +200,14 @@ function EventClip({ event }: { event: RouteHistoryEvent }) {
   if (!clip && !loading) {
     return (
       <Button variant="secondary" className="px-3 py-1.5 text-xs" onClick={load}>
-        Ver clip
+        {t("route_history.view_clip")}
       </Button>
     );
   }
   if (loading) return <Skeleton className="h-24 w-full" />;
   if (error) return <Alert>{error}</Alert>;
   if (!clip) return null;
-  if (clip.status !== "ready") return <p className="text-xs text-ink-dim">{CLIP_STATUS_LABEL[clip.status]}</p>;
+  if (clip.status !== "ready") return <p className="text-xs text-ink-dim">{clipStatusLabel(clip.status)}</p>;
   return <AlarmClipPlayer url={clip.url!} secondaryUrl={clip.url_secondary} />;
 }
 
@@ -268,7 +269,7 @@ export default function RouteHistory() {
         if (preselectedDeviceId && items.some((d) => d.id === preselectedDeviceId)) setDeviceId(preselectedDeviceId);
         else if (items.length > 0) setDeviceId(items[0].id);
       })
-      .catch((err) => setError(err instanceof ApiError ? err.message : "error cargando unidades"));
+      .catch((err) => setError(err instanceof ApiError ? err.message : t("errors.load_units")));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -303,7 +304,7 @@ export default function RouteHistory() {
       setPlayTime(null);
       if (report.points.length === 0) setError(t("route_history.no_positions"));
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "error cargando el recorrido");
+      setError(err instanceof ApiError ? err.message : t("errors.load_route"));
     } finally {
       setBusy(false);
     }
@@ -455,8 +456,8 @@ export default function RouteHistory() {
   const panel = (
     <div className="space-y-4 p-4">
       <div>
-        <h1 className="text-xl font-semibold tracking-tight text-ink">Historial de recorridos</h1>
-        <p className="mt-0.5 text-xs text-ink-dim">Ruta coloreada por velocidad, eventos y reproducción.</p>
+        <h1 className="text-xl font-semibold tracking-tight text-ink">{t("route_history.title")}</h1>
+        <p className="mt-0.5 text-xs text-ink-dim">{t("route_history.subtitle")}</p>
       </div>
 
       <div className="space-y-2.5">
@@ -480,7 +481,7 @@ export default function RouteHistory() {
             [
               ["today", t("route_history.period_today")],
               ["yesterday", t("route_history.period_yesterday")],
-              ["7d", "7 días"],
+              ["7d", t("route_history.period_7d")],
               ["custom", t("route_history.period_custom")],
             ] as const
           ).map(([key, label]) => (
@@ -495,8 +496,8 @@ export default function RouteHistory() {
         </div>
         {preset === "custom" && (
           <div className="grid grid-cols-2 gap-2">
-            <input type="date" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} aria-label="Desde" className="rounded-xl border border-line-strong bg-surface-2 px-2.5 py-2 text-sm text-ink" />
-            <input type="date" value={dateTo} onChange={(e) => setDateTo(e.target.value)} aria-label="Hasta" className="rounded-xl border border-line-strong bg-surface-2 px-2.5 py-2 text-sm text-ink" />
+            <input type="date" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} aria-label={t("common.from")} className="rounded-xl border border-line-strong bg-surface-2 px-2.5 py-2 text-sm text-ink" />
+            <input type="date" value={dateTo} onChange={(e) => setDateTo(e.target.value)} aria-label={t("common.to")} className="rounded-xl border border-line-strong bg-surface-2 px-2.5 py-2 text-sm text-ink" />
           </div>
         )}
         <div className="flex items-center gap-2">
@@ -529,7 +530,7 @@ export default function RouteHistory() {
               }`}
             >
               <button onClick={() => { setActiveRouteId(r.deviceId); setPlaying(false); setPlayTime(null); }}>{r.label}</button>
-              <button onClick={() => removeRoute(r.deviceId)} className="flex h-5 w-5 items-center justify-center rounded-full hover:bg-fg/10" aria-label={`Quitar ${r.label}`}>
+              <button onClick={() => removeRoute(r.deviceId)} className="flex h-5 w-5 items-center justify-center rounded-full hover:bg-fg/10" aria-label={t("route_history.remove_route", { name: r.label })}>
                 ×
               </button>
             </span>
@@ -571,9 +572,9 @@ export default function RouteHistory() {
 
       {activeRoute && activeRoute.report.events.length > 0 && (
         <div className="space-y-1.5">
-          <p className="text-sm font-semibold text-ink">Eventos</p>
+          <p className="text-sm font-semibold text-ink">{t("route_history.events")}</p>
           {activeRoute.report.events_truncated && (
-            <Alert variant="info">Hay más eventos de los que se muestran; acota el rango para verlos todos.</Alert>
+            <Alert variant="info">{t("route_history.events_truncated")}</Alert>
           )}
           <ul className="space-y-1">
             {activeRoute.report.events.map((e) => (
@@ -604,7 +605,7 @@ export default function RouteHistory() {
 
       {routes.length === 0 && !busy && (
         <p className="rounded-2xl border border-dashed border-line-strong p-4 text-center text-sm text-ink-dim">
-          Elige una unidad y un periodo para ver su recorrido. Puedes cargar varias unidades a la vez.
+          {t("route_history.empty_hint")}
         </p>
       )}
     </div>

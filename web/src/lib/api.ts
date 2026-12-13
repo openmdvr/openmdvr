@@ -1,3 +1,5 @@
+import i18next from "i18next";
+
 // Thin HTTP client for the API. No axios or data-fetching framework -- native
 // fetch() is enough for this dashboard.
 
@@ -62,7 +64,7 @@ async function fetchWithTimeout(url: string, init?: RequestInit): Promise<Respon
     return await fetch(url, { ...init, signal: controller.signal });
   } catch (err) {
     if (controller.signal.aborted) {
-      throw new Error("la conexión tardó demasiado — verifica tu señal e intenta de nuevo");
+      throw new Error(i18next.t("errors.timeout"));
     }
     throw err;
   } finally {
@@ -102,7 +104,7 @@ export async function negotiateWebrtc(webrtcUrl: string, offerSdp: string): Prom
     // eslint-disable-next-line no-console
     console.error("CameraTile: WHEP negotiation failed", { status: resp.status, contentType: resp.headers.get("content-type"), body: text });
     const isPlainZlmError = (resp.headers.get("content-type") ?? "").startsWith("text/plain") && text.length < 200;
-    throw new ApiError(resp.status, isPlainZlmError ? text || resp.statusText : "no se pudo negociar el video (falla de red o del servidor)");
+    throw new ApiError(resp.status, isPlainZlmError ? text || resp.statusText : i18next.t("errors.video_negotiation"));
   }
   return { answerSdp: text, deleteUrl: resp.headers.get("Location") };
 }

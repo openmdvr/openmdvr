@@ -17,10 +17,9 @@ export const OPENFREEMAP_ATTRIBUTION =
 export type MapStyleId = "streets" | "light" | "dark" | "bright" | "satellite" | "osm";
 
 export type MapStyleDef =
-  | { id: MapStyleId; label: string; kind: "vector"; styleUrl: string; swatch: string }
+  | { id: MapStyleId; kind: "vector"; styleUrl: string; swatch: string }
   | {
       id: MapStyleId;
-      label: string;
       kind: "raster";
       url: string;
       subdomains: string;
@@ -33,13 +32,12 @@ export type MapStyleDef =
     };
 
 export const MAP_STYLES: MapStyleDef[] = [
-  { id: "streets", label: "Calles", kind: "vector", styleUrl: "https://tiles.openfreemap.org/styles/liberty", swatch: "linear-gradient(135deg,#f2efe9 0 55%,#a8d4f0 55% 70%,#f7c873 70%)" },
-  { id: "light", label: "Claro", kind: "vector", styleUrl: "https://tiles.openfreemap.org/styles/positron", swatch: "linear-gradient(135deg,#fafafa 0 60%,#d4dadc 60%)" },
-  { id: "dark", label: "Oscuro", kind: "vector", styleUrl: "https://tiles.openfreemap.org/styles/dark", swatch: "linear-gradient(135deg,#1f2328 0 60%,#3b4250 60%)" },
-  { id: "bright", label: "Brillante", kind: "vector", styleUrl: "https://tiles.openfreemap.org/styles/bright", swatch: "linear-gradient(135deg,#f8f4f0 0 50%,#9ed27a 50% 70%,#e67e5c 70%)" },
+  { id: "streets", kind: "vector", styleUrl: "https://tiles.openfreemap.org/styles/liberty", swatch: "linear-gradient(135deg,#f2efe9 0 55%,#a8d4f0 55% 70%,#f7c873 70%)" },
+  { id: "light", kind: "vector", styleUrl: "https://tiles.openfreemap.org/styles/positron", swatch: "linear-gradient(135deg,#fafafa 0 60%,#d4dadc 60%)" },
+  { id: "dark", kind: "vector", styleUrl: "https://tiles.openfreemap.org/styles/dark", swatch: "linear-gradient(135deg,#1f2328 0 60%,#3b4250 60%)" },
+  { id: "bright", kind: "vector", styleUrl: "https://tiles.openfreemap.org/styles/bright", swatch: "linear-gradient(135deg,#f8f4f0 0 50%,#9ed27a 50% 70%,#e67e5c 70%)" },
   {
     id: "satellite",
-    label: "Satélite",
     kind: "raster",
     url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
     overlayUrl: "https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}",
@@ -50,7 +48,6 @@ export const MAP_STYLES: MapStyleDef[] = [
   },
   {
     id: "osm",
-    label: "OSM clásico",
     kind: "raster",
     url: "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
     subdomains: "abc",

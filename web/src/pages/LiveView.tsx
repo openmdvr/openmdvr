@@ -58,7 +58,7 @@ export default function LiveView() {
       </div>
 
       {selected.size === 0 ? (
-        <EmptyState>Selecciona al menos una cámara para verla en vivo.</EmptyState>
+        <EmptyState>{t("live.select_one")}</EmptyState>
       ) : (
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
           {devices

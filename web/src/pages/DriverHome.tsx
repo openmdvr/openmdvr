@@ -54,7 +54,7 @@ export default function DriverHome() {
       const { items } = await api.listShiftEvents({ from: today, to: today, limit: 100 });
       setEvents(items); // already ORDER BY occurred_at DESC from the API
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "error cargando tus eventos de hoy");
+      setError(err instanceof ApiError ? err.message : t("errors.load_today_events"));
     }
     try {
       const { items } = await api.listRoutes({ from: today, to: today, limit: 5 });
@@ -88,7 +88,7 @@ export default function DriverHome() {
       await api.clockShiftEvent(eventType, coords);
       await reload();
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "error registrando el evento");
+      setError(err instanceof ApiError ? err.message : t("errors.record_event"));
     } finally {
       setBusy(false);
     }

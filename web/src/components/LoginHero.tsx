@@ -1,4 +1,5 @@
 import { useMemo, useSyncExternalStore } from "react";
+import { useTranslation } from "react-i18next";
 
 // Login illustration: an abstract SVG "map" (generated streets, glowing routes
 // and moving units) with floating glass cards on top. Deliberately NOT real
@@ -62,6 +63,7 @@ function Chip({ className, children }: { className: string; children: React.Reac
 }
 
 export function LoginHero() {
+  const { t } = useTranslation();
   const streets = useStreets();
   const reducedMotion = useSyncExternalStore(subscribeReducedMotion, () => window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 
@@ -109,26 +111,26 @@ export function LoginHero() {
             <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60 motion-reduce:hidden" />
             <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
           </span>
-          FLOTA EN VIVO
+          {t("login_hero.live_fleet")}
         </div>
         <p className="mt-1 text-2xl font-semibold tracking-tight">
-          128 <span className="text-sm font-medium text-white/60">unidades</span>
+          128 <span className="text-sm font-medium text-white/60">{t("login_hero.units")}</span>
         </p>
         <div className="mt-2 flex gap-3 text-[11px] text-white/70">
-          <span><b className="text-[#6ee7b7]">94</b> en ruta</span>
-          <span><b className="text-[#fcd34d]">21</b> ralentí</span>
-          <span><b className="text-[#fda4af]">3</b> alertas</span>
+          <span><b className="text-[#6ee7b7]">94</b> {t("login_hero.on_route")}</span>
+          <span><b className="text-[#fcd34d]">21</b> {t("login_hero.idling")}</span>
+          <span><b className="text-[#fda4af]">3</b> {t("login_hero.alerts")}</span>
         </div>
       </Chip>
 
       <Chip className="top-[40%] right-8 w-64 [@media(max-height:560px)]:hidden">
-        <p className="text-[11px] font-semibold tracking-wide text-white/60">GEOCERCA</p>
-        <p className="mt-1 text-sm font-semibold">Entrada a Centro de distribución</p>
-        <p className="mt-0.5 text-xs text-white/60">Unidad T-104 · hace 12 s</p>
+        <p className="text-[11px] font-semibold tracking-wide text-white/60">{t("login_hero.geofence")}</p>
+        <p className="mt-1 text-sm font-semibold">{t("login_hero.geofence_event")}</p>
+        <p className="mt-0.5 text-xs text-white/60">{t("login_hero.geofence_unit")}</p>
       </Chip>
 
       <Chip className="top-8 right-8 w-56">
-        <p className="text-[11px] font-semibold tracking-wide text-white/60">KILÓMETROS HOY</p>
+        <p className="text-[11px] font-semibold tracking-wide text-white/60">{t("login_hero.km_today")}</p>
         <p className="mt-1 text-xl font-semibold tracking-tight">18,420 km</p>
         <svg viewBox="0 0 200 40" className="mt-2 h-8 w-full" aria-hidden>
           <path d="M0 32 C 20 30, 30 20, 50 22 S 80 10, 100 14 S 140 26, 160 12 S 185 6, 200 4" fill="none" stroke="#2f93ff" strokeWidth="2.5" strokeLinecap="round" />
@@ -138,11 +140,11 @@ export function LoginHero() {
 
       <div className="absolute inset-x-10 bottom-10 text-white">
         <h2 className="text-4xl leading-[1.05] font-semibold tracking-tight xl:text-5xl">
-          Tu flota,
+          {t("login_hero.headline_1")}
           <br />
-          <span className="bg-gradient-to-r from-[#5aa9ff] via-[#8cc3ff] to-[#a78bfa] bg-clip-text text-transparent">en vivo.</span>
+          <span className="bg-gradient-to-r from-[#5aa9ff] via-[#8cc3ff] to-[#a78bfa] bg-clip-text text-transparent">{t("login_hero.headline_2")}</span>
         </h2>
-        <p className="mt-3 max-w-md text-sm text-white/65">Video, GPS, geocercas y alertas en una sola plataforma segura.</p>
+        <p className="mt-3 max-w-md text-sm text-white/65">{t("login_hero.tagline")}</p>
       </div>
     </div>
   );

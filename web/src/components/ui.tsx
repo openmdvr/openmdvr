@@ -6,6 +6,7 @@
 // visible focus, loading skeletons. Each primitive's API is stable, so pages
 // pick up visual changes without modification.
 import { forwardRef, type ButtonHTMLAttributes, type InputHTMLAttributes, type LabelHTMLAttributes, type ReactNode, type SelectHTMLAttributes } from "react";
+import { useTranslation } from "react-i18next";
 import { ChevronDownIcon } from "./icons";
 
 // forwardRef -- DeviceDetailPanel.tsx ("go to cameras") calls scrollIntoView()
@@ -188,20 +189,21 @@ export function Pagination({
   offset: number;
   onOffsetChange: (offset: number) => void;
 }) {
+  const { t } = useTranslation();
   if (total === 0) return null;
   const from = offset + 1;
   const to = Math.min(offset + limit, total);
   return (
     <div className="flex items-center justify-between gap-2 border-t border-line pt-3 text-xs text-ink-dim">
       <span>
-        {from}–{to} de {total}
+        {t("common.page_range", { from, to, total })}
       </span>
       <div className="flex gap-1.5">
         <Button variant="secondary" disabled={offset === 0} onClick={() => onOffsetChange(Math.max(0, offset - limit))} className="px-3 py-1.5 text-xs">
-          Anterior
+          {t("common.previous")}
         </Button>
         <Button variant="secondary" disabled={to >= total} onClick={() => onOffsetChange(offset + limit)} className="px-3 py-1.5 text-xs">
-          Siguiente
+          {t("common.next")}
         </Button>
       </div>
     </div>
