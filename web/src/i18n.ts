@@ -4,7 +4,7 @@ import es from './locales/es.json';
 import en from './locales/en.json';
 
 const saved = (() => {
-  try { return localStorage.getItem('omd-lang') ?? 'es'; } catch { return 'es'; }
+  try { return localStorage.getItem('omd-lang') ?? 'en'; } catch { return 'en'; }
 })();
 
 i18n.use(initReactI18next).init({
@@ -13,8 +13,15 @@ i18n.use(initReactI18next).init({
     en: { translation: en },
   },
   lng: saved,
-  fallbackLng: 'es',
+  fallbackLng: 'en',
   interpolation: { escapeValue: false },
+});
+
+// Keep <html lang> in sync so screen readers and the browser's translate prompt
+// see the language actually shown, not the static value in index.html.
+document.documentElement.lang = i18n.language;
+i18n.on('languageChanged', (lng) => {
+  document.documentElement.lang = lng;
 });
 
 export default i18n;

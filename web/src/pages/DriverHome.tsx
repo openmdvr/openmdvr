@@ -4,6 +4,7 @@ import { api, ApiError, type Route, type ShiftEvent, type ShiftEventType } from 
 import { useAuth } from "../lib/auth";
 import { todayLocalIso } from "../lib/localDate";
 import { Alert, Badge, Button, Card } from "../components/ui";
+import { LanguageSwitcher } from "../components/LanguageSwitcher";
 
 // How long a confirmation stays armed before auto-cancelling -- prevents an
 // EARLIER accidental tap from staying "ready to confirm" if the driver comes
@@ -134,9 +135,15 @@ export default function DriverHome() {
             <h1 className="text-lg leading-tight font-semibold text-ink">{t("driver_home.title")}</h1>
           </div>
         </div>
-        <Button variant="ghost" onClick={logout} className="px-2 py-1 text-xs">
-          {t("driver_home.logout")}
-        </Button>
+        <div className="flex items-center gap-1">
+          {/* Drivers have no side menu or "More" page, so the language toggle lives here. */}
+          <div className="w-10">
+            <LanguageSwitcher expanded={false} />
+          </div>
+          <Button variant="ghost" onClick={logout} className="px-2 py-1 text-xs">
+            {t("driver_home.logout")}
+          </Button>
+        </div>
       </div>
 
       {error && <Alert>{error}</Alert>}
