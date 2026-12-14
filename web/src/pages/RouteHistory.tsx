@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import i18n from "../i18n";
 import { useSearchParams } from "react-router-dom";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
@@ -389,7 +390,7 @@ export default function RouteHistory() {
               <Popup>
                 <strong>{alarmTypeLabel(e.alarm_type)}</strong>
                 <br />
-                {new Date(e.time).toLocaleString()}
+                {new Date(e.time).toLocaleString(i18n.language)}
               </Popup>
             </Marker>
           )),
@@ -434,7 +435,7 @@ export default function RouteHistory() {
         />
         <div className="flex justify-between text-[11px] text-ink-dim">
           <span className="font-data">
-            {playPoint ? new Date(playPoint.time).toLocaleString([], { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }) : new Date(startMs).toLocaleString([], { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" })}
+            {playPoint ? new Date(playPoint.time).toLocaleString(i18n.language, { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }) : new Date(startMs).toLocaleString(i18n.language, { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" })}
           </span>
           {playPoint && <span className="font-data font-semibold text-ink">{Math.round(playPoint.speed_kmh ?? 0)} km/h</span>}
         </div>
@@ -588,7 +589,7 @@ export default function RouteHistory() {
                   <span className="h-2.5 w-2.5 shrink-0 rotate-45 rounded-[3px]" style={{ background: SEVERITY_COLOR[e.severity] }} aria-hidden />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-sm text-ink">{alarmTypeLabel(e.alarm_type)}</span>
-                    <span className="block text-[11px] text-ink-faint">{new Date(e.time).toLocaleString()}</span>
+                    <span className="block text-[11px] text-ink-faint">{new Date(e.time).toLocaleString(i18n.language)}</span>
                   </span>
                   {e.has_video_clip && <span className="text-[10px] font-semibold text-brand-300">CLIP</span>}
                 </button>

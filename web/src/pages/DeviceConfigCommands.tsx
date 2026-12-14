@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useParams, useSearchParams, Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import i18n from "../i18n";
 import {
   api,
   ApiError,
@@ -381,7 +382,7 @@ export default function DeviceConfigCommands() {
                   </div>
                   <p className="font-data text-xs text-ink-dim">{c.raw_text}</p>
                   <p className="text-xs text-ink-dim">
-                    {t("device_config.requested_by")} {c.requested_by_email} · {new Date(c.requested_at).toLocaleString()}
+                    {t("device_config.requested_by")} {c.requested_by_email} · {new Date(c.requested_at).toLocaleString(i18n.language)}
                   </p>
                   <p className="text-xs text-ink-dim">
                     {t("device_config.device_reply")} {c.device_reply ? <span className="font-data text-ink">{c.device_reply}</span> : t("device_config.no_reply")}

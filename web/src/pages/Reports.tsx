@@ -1,5 +1,6 @@
 ﻿import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+import i18n from "../i18n";
 import {
   api,
   ApiError,
@@ -537,8 +538,8 @@ function GeofenceReportSection() {
       ...report.visits.map((v) => [
         v.geofence_name,
         v.device_label,
-        v.entered_at ? new Date(v.entered_at).toLocaleString() : "",
-        v.exited_at ? new Date(v.exited_at).toLocaleString() : "",
+        v.entered_at ? new Date(v.entered_at).toLocaleString(i18n.language) : "",
+        v.exited_at ? new Date(v.exited_at).toLocaleString(i18n.language) : "",
         v.duration_s != null ? (v.duration_s / 60).toFixed(1) : "",
         v.entry_estimated ? t("csv.yes") : t("csv.no"),
         v.open ? t("csv.yes") : t("csv.no"),
@@ -663,9 +664,9 @@ function GeofenceReportSection() {
                           <span className="text-ink-dim"> · {v.geofence_name}</span>
                         </p>
                         <p className="text-xs text-ink-dim">
-                          {v.entered_at ? new Date(v.entered_at).toLocaleString() : "—"}
+                          {v.entered_at ? new Date(v.entered_at).toLocaleString(i18n.language) : "—"}
                           {" → "}
-                          {v.exited_at ? new Date(v.exited_at).toLocaleString() : t("reports.still_inside")}
+                          {v.exited_at ? new Date(v.exited_at).toLocaleString(i18n.language) : t("reports.still_inside")}
                         </p>
                       </div>
                       <span className="flex items-center gap-2">

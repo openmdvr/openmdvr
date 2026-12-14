@@ -1,6 +1,7 @@
 ﻿import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import i18n from "../i18n";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { Circle, CircleMarker, MapContainer, Marker, Polygon, Polyline, Tooltip, useMap, useMapEvents } from "react-leaflet";
@@ -748,7 +749,7 @@ export default function Geofences() {
                   <span className="truncate text-ink">{e.device_label}</span>
                 </span>
                 <span className="shrink-0 text-xs text-ink-dim">
-                  {new Date(e.time).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+                  {new Date(e.time).toLocaleTimeString(i18n.language, { hour: "2-digit", minute: "2-digit" })}
                   {e.duration_s != null && ` · ${formatDuration(e.duration_s)}`}
                 </span>
               </li>

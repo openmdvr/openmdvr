@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import i18n from "../i18n";
 import { Link } from "react-router-dom";
 import { api, ApiError, type AlarmSeverity, type DeviceHealthEvent } from "../lib/api";
 import { useAuth } from "../lib/auth";
@@ -96,7 +97,7 @@ export function DeviceHealthPanel() {
                     · {e.device_label} · {e.tenant_name}
                   </span>
                 </span>
-                <span className="shrink-0 font-data text-ink-dim" title={t("health.first_seen", { date: new Date(e.first_seen).toLocaleString() })}>
+                <span className="shrink-0 font-data text-ink-dim" title={t("health.first_seen", { date: new Date(e.first_seen).toLocaleString(i18n.language) })}>
                   ×{e.occurrences}
                   {e.bytes_wasted > 0 && ` · ${mb(e.bytes_wasted)}`} · {ago(e.last_seen, t)}
                 </span>

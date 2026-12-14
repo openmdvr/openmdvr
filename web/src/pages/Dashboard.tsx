@@ -1,6 +1,7 @@
 import { Fragment, useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import i18n from "../i18n";
 import {
   api,
   ApiError,
@@ -183,7 +184,7 @@ function MapProviderSection() {
               <span className="text-ink">
                 {t("admin.map_option_force", { provider: MAP_PROVIDERS[settings.active_provider].label })}
                 {settings.forced_by_email && ` · ${t("admin.map_forced_by", { email: settings.forced_by_email })}`}
-                {settings.forced_at && ` · ${new Date(settings.forced_at).toLocaleString()}`}
+                {settings.forced_at && ` · ${new Date(settings.forced_at).toLocaleString(i18n.language)}`}
               </span>
             )}
           </p>
@@ -1153,7 +1154,7 @@ function ApiKeysSubsection({ userId, devices, canManage }: { userId: string; dev
                     {k.allowed_device_ids === null
                       ? t("admin.apikey_all_devices")
                       : t("admin.apikey_devices_count", { count: k.allowed_device_ids.length })}{" "}
-                    · {k.last_used_at ? new Date(k.last_used_at).toLocaleString() : t("admin.apikey_never_used")}
+                    · {k.last_used_at ? new Date(k.last_used_at).toLocaleString(i18n.language) : t("admin.apikey_never_used")}
                   </p>
                 </div>
                 {canManage && !isRevoked && (
@@ -1988,8 +1989,8 @@ function WebhookDeliveriesList({ endpointId }: { endpointId: string }) {
               {d.response_status_code != null && <span className="text-ink-faint">HTTP {d.response_status_code}</span>}
             </div>
             <p className="text-[11px] text-ink-dim">
-              {new Date(d.created_at).toLocaleString()} · {t("admin.webhook_attempt", { count: d.attempt_count })}
-              {d.status === "pending" && d.attempt_count > 0 && ` · ${t("admin.webhook_retry_at", { time: new Date(d.next_attempt_at).toLocaleTimeString() })}`}
+              {new Date(d.created_at).toLocaleString(i18n.language)} · {t("admin.webhook_attempt", { count: d.attempt_count })}
+              {d.status === "pending" && d.attempt_count > 0 && ` · ${t("admin.webhook_retry_at", { time: new Date(d.next_attempt_at).toLocaleTimeString(i18n.language) })}`}
             </p>
             {d.last_error && <p className="mt-0.5 text-[11px] break-words text-red-300">{d.last_error}</p>}
           </div>

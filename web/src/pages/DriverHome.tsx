@@ -1,5 +1,6 @@
 ﻿import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import i18n from "../i18n";
 import { api, ApiError, type Route, type ShiftEvent, type ShiftEventType } from "../lib/api";
 import { useAuth } from "../lib/auth";
 import { todayLocalIso } from "../lib/localDate";
@@ -170,7 +171,7 @@ export default function DriverHome() {
           {lastEvent ? eventLabel(lastEvent) : t("driver_home.no_events_today")}
         </p>
         {events[0] && (
-          <p className="font-data text-xs text-ink-faint">{new Date(events[0].occurred_at).toLocaleTimeString()}</p>
+          <p className="font-data text-xs text-ink-faint">{new Date(events[0].occurred_at).toLocaleTimeString(i18n.language)}</p>
         )}
       </Card>
 
@@ -212,7 +213,7 @@ export default function DriverHome() {
               <li key={e.id} className="flex items-center justify-between text-ink-dim">
                 <span>{eventLabel(e.event_type)}</span>
                 <span className="font-data text-xs text-ink-faint">
-                  {new Date(e.occurred_at).toLocaleTimeString()}
+                  {new Date(e.occurred_at).toLocaleTimeString(i18n.language)}
                 </span>
               </li>
             ))}

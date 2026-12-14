@@ -1,6 +1,7 @@
 import { formatQuota } from "../lib/duration";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import i18n from "../i18n";
 import { Link } from "react-router-dom";
 import {
   api,
@@ -216,7 +217,7 @@ function DeviceAlarmsPreview({
                       <Badge tone={severityTone[a.severity]}>{t(`severity_short.${a.severity}`)}</Badge>
                       <span className="truncate text-ink">{alarmTypeLabel(a.alarm_type)}</span>
                     </div>
-                    <p className="text-[11px] text-ink-dim">{new Date(a.time).toLocaleString()}</p>
+                    <p className="text-[11px] text-ink-dim">{new Date(a.time).toLocaleString(i18n.language)}</p>
                   </div>
                   {a.acknowledged_at ? (
                     <Badge tone="muted">{t("device_detail.acknowledged")}</Badge>
@@ -439,10 +440,10 @@ function DeviceEngineControls({ deviceId, deviceLabel }: { deviceId: string; dev
                   <Badge tone={COMMAND_STATUS_TONE[c.status]}>{t(`device_detail.cmd_${c.status}`)}</Badge>
                 </div>
                 <p className="text-[11px] text-ink-dim">
-                  {t("device_detail.cmd_requested_by", { email: c.requested_by_email, date: new Date(c.requested_at).toLocaleString() })}
+                  {t("device_detail.cmd_requested_by", { email: c.requested_by_email, date: new Date(c.requested_at).toLocaleString(i18n.language) })}
                 </p>
                 <p className="text-[11px] text-ink-dim">
-                  {c.completed_at ? t("device_detail.cmd_resolved", { date: new Date(c.completed_at).toLocaleString() }) : t("device_detail.cmd_pending_long")}
+                  {c.completed_at ? t("device_detail.cmd_resolved", { date: new Date(c.completed_at).toLocaleString(i18n.language) }) : t("device_detail.cmd_pending_long")}
                 </p>
                 <p className="text-[11px] text-ink-dim">
                   {t("device_detail.cmd_device_reply")}{" "}
@@ -656,7 +657,7 @@ export function DeviceDetailPanel({
         )}
         {position ? (
           <p className="font-data text-[11px] text-ink-faint">
-            {position.lat.toFixed(5)}, {position.lon.toFixed(5)} · {new Date(position.time).toLocaleString()}
+            {position.lat.toFixed(5)}, {position.lon.toFixed(5)} · {new Date(position.time).toLocaleString(i18n.language)}
           </p>
         ) : (
           <p className="text-xs text-ink-dim">{t("device_detail.no_position")}</p>
