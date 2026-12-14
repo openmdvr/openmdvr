@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useParams, useSearchParams, Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import i18n from "../i18n";
 import { api, ApiError, type DeviceCommand, type DeviceCommandStatus } from "../lib/api";
 import { Alert, Badge, Card, EmptyState, Field, PageContainer, PageHeader, Pagination, type BadgeTone } from "../components/ui";
 
@@ -53,7 +54,7 @@ export default function DeviceCommandHistory() {
         dateTo: dateTo ? endOfLocalDayIso(dateTo) : undefined,
       })
       .then(setPage)
-      .catch((err) => setError(err instanceof ApiError ? err.message : "error cargando el historial"));
+      .catch((err) => setError(err instanceof ApiError ? err.message : t("errors.load_history")));
   }, [deviceId, offset, dateFrom, dateTo]);
 
   if (!deviceId) return null;
@@ -62,7 +63,7 @@ export default function DeviceCommandHistory() {
     <PageContainer>
       <PageHeader
         title={t("cmd_history.title")}
-        description={deviceLabel ? `Unidad: ${deviceLabel}` : undefined}
+        description={deviceLabel ? t("cmd_history.unit_label", { name: deviceLabel }) : undefined}
       />
 
       <Card className="space-y-3">
@@ -124,10 +125,10 @@ export default function DeviceCommandHistory() {
                     <Badge tone={COMMAND_STATUS_TONE[c.status]}>{t(`cmd_history.status_${c.status === "device_offline" ? "offline" : c.status}`)}</Badge>
                   </div>
                   <p className="text-xs text-ink-dim">
-                    {t("cmd_history.requested_by")} {c.requested_by_email} · {new Date(c.requested_at).toLocaleString()}
+                    {t("cmd_history.requested_by")} {c.requested_by_email} · {new Date(c.requested_at).toLocaleString(i18n.language)}
                   </p>
                   <p className="text-xs text-ink-dim">
-                    {c.completed_at ? <>{t("cmd_history.resolved_at")} {new Date(c.completed_at).toLocaleString()}</> : <>{t("cmd_history.in_progress")}</>}
+                    {c.completed_at ? <>{t("cmd_history.resolved_at")} {new Date(c.completed_at).toLocaleString(i18n.language)}</> : <>{t("cmd_history.in_progress")}</>}
                   </p>
                   <p className="text-xs text-ink-dim">
                     {t("cmd_history.device_reply")}{" "}

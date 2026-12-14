@@ -63,7 +63,7 @@ export default function Login() {
                       autoFocus
                       autoComplete="username"
                       inputMode="email"
-                      placeholder="tu@empresa.com"
+                      placeholder={t("login.email_placeholder")}
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       className="h-12 min-w-0 flex-1 bg-transparent text-[15px] text-ink outline-none placeholder:text-ink-faint"

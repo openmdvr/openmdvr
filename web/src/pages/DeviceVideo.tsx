@@ -1,4 +1,5 @@
 import { useParams, useSearchParams, Link } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { CameraTile } from "../components/CameraTile";
 import type { DeviceProtocol } from "../lib/api";
 import { PageContainer } from "../components/ui";
@@ -6,6 +7,7 @@ import { PageContainer } from "../components/ui";
 // Single-camera live view. The player logic lives in components/CameraTile.tsx
 // (WebRTC/WHEP, low latency), shared with the multi-camera view (LiveView.tsx).
 export default function DeviceVideo() {
+  const { t } = useTranslation();
   const { deviceId } = useParams<{ deviceId: string }>();
   const [searchParams] = useSearchParams();
   // ?protocol= comes from the link that leads here (Dashboard.tsx, Devices
@@ -19,7 +21,7 @@ export default function DeviceVideo() {
   return (
     <PageContainer>
       <Link to="/live" className="text-sm font-medium text-brand-700 hover:underline">
-        ← En vivo
+        ← {t("nav.live")}
       </Link>
       <div className="max-w-2xl">
         <CameraTile deviceId={deviceId} protocol={protocol} />

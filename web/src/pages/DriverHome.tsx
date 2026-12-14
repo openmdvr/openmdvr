@@ -1,9 +1,11 @@
 ﻿import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import i18n from "../i18n";
 import { api, ApiError, type Route, type ShiftEvent, type ShiftEventType } from "../lib/api";
 import { useAuth } from "../lib/auth";
 import { todayLocalIso } from "../lib/localDate";
 import { Alert, Badge, Button, Card } from "../components/ui";
+import { LanguageSwitcher } from "../components/LanguageSwitcher";
 
 // How long a confirmation stays armed before auto-cancelling -- prevents an
 // EARLIER accidental tap from staying "ready to confirm" if the driver comes
@@ -54,7 +56,7 @@ export default function DriverHome() {
       const { items } = await api.listShiftEvents({ from: today, to: today, limit: 100 });
       setEvents(items); // already ORDER BY occurred_at DESC from the API
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "error cargando tus eventos de hoy");
+      setError(err instanceof ApiError ? err.message : t("errors.load_today_events"));
     }
     try {
       const { items } = await api.listRoutes({ from: today, to: today, limit: 5 });
@@ -88,7 +90,7 @@ export default function DriverHome() {
       await api.clockShiftEvent(eventType, coords);
       await reload();
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "error registrando el evento");
+      setError(err instanceof ApiError ? err.message : t("errors.record_event"));
     } finally {
       setBusy(false);
     }
@@ -134,9 +136,15 @@ export default function DriverHome() {
             <h1 className="text-lg leading-tight font-semibold text-ink">{t("driver_home.title")}</h1>
           </div>
         </div>
-        <Button variant="ghost" onClick={logout} className="px-2 py-1 text-xs">
-          {t("driver_home.logout")}
-        </Button>
+        <div className="flex items-center gap-1">
+          {/* Drivers have no side menu or "More" page, so the language toggle lives here. */}
+          <div className="w-10">
+            <LanguageSwitcher expanded={false} />
+          </div>
+          <Button variant="ghost" onClick={logout} className="px-2 py-1 text-xs">
+            {t("driver_home.logout")}
+          </Button>
+        </div>
       </div>
 
       {error && <Alert>{error}</Alert>}
@@ -163,7 +171,7 @@ export default function DriverHome() {
           {lastEvent ? eventLabel(lastEvent) : t("driver_home.no_events_today")}
         </p>
         {events[0] && (
-          <p className="font-data text-xs text-ink-faint">{new Date(events[0].occurred_at).toLocaleTimeString()}</p>
+          <p className="font-data text-xs text-ink-faint">{new Date(events[0].occurred_at).toLocaleTimeString(i18n.language)}</p>
         )}
       </Card>
 
@@ -205,7 +213,7 @@ export default function DriverHome() {
               <li key={e.id} className="flex items-center justify-between text-ink-dim">
                 <span>{eventLabel(e.event_type)}</span>
                 <span className="font-data text-xs text-ink-faint">
-                  {new Date(e.occurred_at).toLocaleTimeString()}
+                  {new Date(e.occurred_at).toLocaleTimeString(i18n.language)}
                 </span>
               </li>
             ))}

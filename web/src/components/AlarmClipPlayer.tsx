@@ -89,10 +89,3 @@ export function clipStatusLabel(status: AlarmVideoClip["status"]): string {
   return i18next.t(`clips.status_${status}`, { defaultValue: status });
 }
 
-export const CLIP_STATUS_LABEL: Record<AlarmVideoClip["status"], string> = {
-  requested: "pidiendo clip...",
-  uploading: "subiendo clip...",
-  ready: "clip listo",
-  failed: "no se pudo obtener el clip",
-  unsupported: "este dispositivo no soporta clips",
-};

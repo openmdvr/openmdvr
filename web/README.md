@@ -39,6 +39,7 @@ argument: it is baked into the bundle, so changing it requires a rebuild.
 | Variable | Purpose |
 | --- | --- |
 | `VITE_API_BASE_URL` | Base URL of the FastAPI backend. |
+| `VITE_DEFAULT_LANGUAGE` | Optional. Language the app opens in until the user picks one: `en` (default) or `es`. |
 | `VITE_CARTO_API_KEY` | Optional. Enables CARTO as a raster map fallback. Public by nature (domain-restrict it in the CARTO dashboard). |
 
 ## Structure

@@ -1,6 +1,7 @@
 ﻿import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import i18n from "../i18n";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { Circle, CircleMarker, MapContainer, Marker, Polygon, Polyline, Tooltip, useMap, useMapEvents } from "react-leaflet";
@@ -21,13 +22,13 @@ import {
 import { useAuth } from "../lib/auth";
 import { MapBaseLayer, MapStyleSwitcher } from "../components/MapBaseLayer";
 import {
-  GEOFENCE_EVENT_LABEL,
   GEOFENCE_PALETTE,
-  SEVERITY_LABEL,
   formatDuration,
+  geofenceEventLabel,
   geofenceBounds,
   geofenceSizeLabel,
   polygonAreaM2,
+  severityLabel,
   formatArea,
 } from "../lib/geofences";
 import { GeofenceLayer } from "../components/GeofenceLayer";
@@ -267,7 +268,7 @@ export default function Geofences() {
       api.latestPositions().then(setPositions),
       isPlatform ? api.listTenants({ limit: 1000 }).then((p) => setTenants(p.items)) : Promise.resolve(),
     ])
-      .catch((err) => setError(err instanceof ApiError ? err.message : "error cargando geocercas"))
+      .catch((err) => setError(err instanceof ApiError ? err.message : t("errors.load_geofences")))
       .finally(() => setLoaded(true));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -380,7 +381,7 @@ export default function Geofences() {
       next.set("id", saved.id);
       setSearchParams(next, { replace: true });
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "error guardando la geocerca");
+      setError(err instanceof ApiError ? err.message : t("errors.save_geofence"));
     } finally {
       setSaving(false);
     }
@@ -398,7 +399,7 @@ export default function Geofences() {
       await reload();
       select(null);
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "error borrando la geocerca");
+      setError(err instanceof ApiError ? err.message : t("errors.delete_geofence"));
     } finally {
       setSaving(false);
       setDeleteArmed(false);
@@ -410,7 +411,7 @@ export default function Geofences() {
       await api.updateGeofence(g.id, { enabled: !g.enabled });
       await reload();
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "error actualizando la geocerca");
+      setError(err instanceof ApiError ? err.message : t("errors.update_geofence"));
     }
   }
 
@@ -583,7 +584,7 @@ export default function Geofences() {
         <Select value={draft.severity} onChange={(e) => setDraft({ ...draft, severity: e.target.value as AlarmSeverity })}>
           {(["info", "warning", "critical"] as const).map((s) => (
             <option key={s} value={s}>
-              {SEVERITY_LABEL[s]}
+              {severityLabel(s)}
             </option>
           ))}
         </Select>
@@ -744,11 +745,11 @@ export default function Geofences() {
             {recentEvents.map((e) => (
               <li key={e.id} className="flex items-center justify-between gap-2 py-1.5 text-sm">
                 <span className="flex min-w-0 items-center gap-2">
-                  <Badge tone={EVENT_TONE[e.event_type]}>{GEOFENCE_EVENT_LABEL[e.event_type]}</Badge>
+                  <Badge tone={EVENT_TONE[e.event_type]}>{geofenceEventLabel(e.event_type)}</Badge>
                   <span className="truncate text-ink">{e.device_label}</span>
                 </span>
                 <span className="shrink-0 text-xs text-ink-dim">
-                  {new Date(e.time).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+                  {new Date(e.time).toLocaleTimeString(i18n.language, { hour: "2-digit", minute: "2-digit" })}
                   {e.duration_s != null && ` · ${formatDuration(e.duration_s)}`}
                 </span>
               </li>

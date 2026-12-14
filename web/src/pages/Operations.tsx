@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import i18n from "../i18n";
 import {
   api,
   ApiError,
@@ -116,7 +117,7 @@ function ShiftStatusSection() {
                   {r.last_event_type ? eventLabel(r.last_event_type) : t("operations.not_registered")}
                 </Badge>
                 {r.last_event_at && (
-                  <p className="mt-0.5 text-xs text-ink-faint">{new Date(r.last_event_at).toLocaleString()}</p>
+                  <p className="mt-0.5 text-xs text-ink-faint">{new Date(r.last_event_at).toLocaleString(i18n.language)}</p>
                 )}
                 {/*
                  * Show on the map where the driver clocked in -- best-effort
@@ -201,7 +202,7 @@ function ShiftAlertsSection() {
                   </Badge>
                   <span className="truncate text-sm font-medium text-ink">{a.driver_name}</span>
                 </div>
-                <p className="mt-0.5 text-xs text-ink-dim">{new Date(a.occurred_at).toLocaleString()}</p>
+                <p className="mt-0.5 text-xs text-ink-dim">{new Date(a.occurred_at).toLocaleString(i18n.language)}</p>
               </div>
               {a.acknowledged_at ? (
                 <Badge tone="muted">{t("operations.acknowledged")}</Badge>

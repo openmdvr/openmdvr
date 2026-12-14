@@ -80,7 +80,7 @@ export default function TenantWorkspace() {
     api
       .listTenants({ limit: 1000 })
       .then((r) => setTenants(r.items))
-      .catch((err) => setError(err instanceof ApiError ? err.message : "error cargando tenant"));
+      .catch((err) => setError(err instanceof ApiError ? err.message : t("errors.load_tenant")));
     reloadVehicles();
     // Quota summary -- only meaningful for a platform session (require_bypass in
     // the backend); for a real tenant_admin this call would 403, so it is

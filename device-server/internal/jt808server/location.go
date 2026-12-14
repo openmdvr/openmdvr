@@ -122,7 +122,7 @@ func toGPSPosition(loc *model.T0x0200) (db.GPSPosition, string, error) {
 // of future tolerance covers a badly synchronized device clock without
 // allowing arbitrary years; minValidTime is a fixed lower bound that closes
 // the same "chunk explosion" towards the past. Defined here, not shared with
-// gt06server, to keep the two protocol packages independent (see CLAUDE.md).
+// gt06server, to keep the two protocol packages independent.
 const maxFutureDrift = 24 * time.Hour
 
 var minValidTime = time.Date(2020, 1, 1, 0, 0, 0, 0, time.UTC)

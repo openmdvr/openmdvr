@@ -214,6 +214,6 @@ export function FloatingCamerasProvider({ children }: { children: ReactNode }) {
 
 export function useFloatingCameras(): FloatingCamerasValue {
   const v = useContext(Ctx);
-  if (!v) throw new Error("useFloatingCameras fuera de FloatingCamerasProvider");
+  if (!v) throw new Error("useFloatingCameras used outside FloatingCamerasProvider");
   return v;
 }

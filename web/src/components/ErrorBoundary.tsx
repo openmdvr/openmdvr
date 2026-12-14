@@ -1,4 +1,5 @@
 import { Component, type ErrorInfo, type ReactNode } from "react";
+import i18n from "../i18n";
 
 // Per-page error boundary: a render error on ONE screen (unexpected data, a
 // crashing library) no longer takes the whole app down to a black screen -- the
@@ -24,13 +25,13 @@ export class ErrorBoundary extends Component<{ children: ReactNode; resetKey?: s
     return (
       <div className="flex h-full items-center justify-center p-6">
         <div className="max-w-sm rounded-2xl border border-line bg-surface p-6 text-center">
-          <p className="text-base font-semibold text-ink">Algo salió mal en esta pantalla</p>
-          <p className="mt-1 text-sm text-ink-dim">El resto de la plataforma sigue funcionando. Puedes reintentar o ir a otra sección.</p>
+          <p className="text-base font-semibold text-ink">{i18n.t("error_boundary.title")}</p>
+          <p className="mt-1 text-sm text-ink-dim">{i18n.t("error_boundary.description")}</p>
           <button
             onClick={() => this.setState({ error: null })}
             className="mt-4 rounded-xl bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-500"
           >
-            Reintentar
+            {i18n.t("error_boundary.retry")}
           </button>
         </div>
       </div>

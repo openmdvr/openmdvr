@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { formatQuota } from "../lib/duration";
 import { useFloatingCameras, type FloatingCamera } from "../lib/floatingCameras";
 import { useLiveBalance } from "../lib/liveUsage";
@@ -51,6 +52,7 @@ function HeaderBtn({ label, onClick, children }: { label: string; onClick: () =>
 }
 
 function DockTile({ cam, width, onRef }: { cam: FloatingCamera; width: string; onRef: (el: HTMLDivElement | null) => void }) {
+  const { t } = useTranslation();
   const { closeCamera, setMode } = useFloatingCameras();
   return (
     <div ref={onRef} className="flex shrink-0 snap-start flex-col overflow-hidden rounded-xl bg-black ring-1 ring-fg/10" style={{ width }}>
@@ -61,8 +63,8 @@ function DockTile({ cam, width, onRef }: { cam: FloatingCamera; width: string; o
         <button
           type="button"
           onClick={() => setMode(cam.key, "floating")}
-          title="Abrir en ventana flotante"
-          aria-label={`Abrir ${cam.label} en ventana flotante`}
+          title={t("cameras.open_floating")}
+          aria-label={t("cameras.open_floating_named", { name: cam.label })}
           className="flex h-7 w-7 items-center justify-center rounded-md text-ink-dim hover:bg-fg/[0.08] hover:text-ink"
         >
           <PopOutIcon size={14} />
@@ -70,8 +72,8 @@ function DockTile({ cam, width, onRef }: { cam: FloatingCamera; width: string; o
         <button
           type="button"
           onClick={() => closeCamera(cam.key)}
-          title="Quitar de la cinta"
-          aria-label={`Quitar ${cam.label} de la cinta`}
+          title={t("cameras.remove_from_dock")}
+          aria-label={t("cameras.remove_from_dock_named", { name: cam.label })}
           className="flex h-7 w-7 items-center justify-center rounded-md text-ink-dim hover:bg-rose-500/15 hover:text-rose-300"
         >
           <CloseIcon size={14} />
@@ -93,6 +95,7 @@ function DockTile({ cam, width, onRef }: { cam: FloatingCamera; width: string; o
 }
 
 export function CameraDock() {
+  const { t } = useTranslation();
   const { cameras, closeAll } = useFloatingCameras();
   const isMobile = useIsMobile();
   const docked = cameras.filter((c) => c.mode === "dock");
@@ -137,35 +140,35 @@ export function CameraDock() {
   }
 
   return (
-    <section aria-label="Cinta de cámaras" className="glass-strong relative z-[500] shrink-0 border-t border-line">
+    <section aria-label={t("cameras.dock_aria")} className="glass-strong relative z-[500] shrink-0 border-t border-line">
       <div className="flex h-11 items-center gap-2 pr-1.5 pl-3">
         <button type="button" onClick={toggleCollapsed} className="flex min-w-0 items-center gap-2 text-left" aria-expanded={!collapsed}>
           <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-fg/[0.06] text-ink">
             <CameraIcon size={15} />
           </span>
-          <span className="text-[13px] font-semibold text-ink">Cámaras</span>
+          <span className="text-[13px] font-semibold text-ink">{t("cameras.title")}</span>
           <span className="rounded-full bg-fg/[0.08] px-1.5 py-0.5 font-data text-[11px] font-semibold text-ink-dim">{docked.length}</span>
         </button>
         <div className="min-w-0 flex-1" />
         {balance && balance.active > 0 && (
           <span
             className="flex min-w-0 items-center gap-1.5 rounded-full bg-rose-500/10 px-2 py-1 text-[11px] font-medium text-rose-200"
-            title="Tiempo de video en vivo que le queda a la empresa este mes. Cada cámara en vivo descuenta al mismo tiempo."
+            title={t("cameras.quota_tooltip")}
           >
             <span className="h-1.5 w-1.5 shrink-0 animate-pulse rounded-full bg-rose-500" aria-hidden />
             <span className="truncate font-data">{formatQuota(balance.remaining)}</span>
-            {balance.active > 1 && <span className="shrink-0 text-rose-200/70">· {balance.active} en vivo</span>}
+            {balance.active > 1 && <span className="shrink-0 text-rose-200/70">· {t("cameras.live_count", { count: balance.active })}</span>}
           </span>
         )}
         {!isMobile && !collapsed && (
-          <HeaderBtn label={large ? "Tarjetas más chicas" : "Tarjetas más grandes"} onClick={toggleLarge}>
+          <HeaderBtn label={large ? t("cameras.smaller_cards") : t("cameras.larger_cards")} onClick={toggleLarge}>
             {large ? <ShrinkIcon /> : <ExpandIcon />}
           </HeaderBtn>
         )}
-        <HeaderBtn label={collapsed ? "Mostrar cámaras" : "Minimizar (detiene el video en vivo)"} onClick={toggleCollapsed}>
+        <HeaderBtn label={collapsed ? t("cameras.show") : t("cameras.collapse")} onClick={toggleCollapsed}>
           {collapsed ? <ChevronUpIcon /> : <ChevronDownIcon />}
         </HeaderBtn>
-        <HeaderBtn label="Cerrar todas" onClick={closeAll}>
+        <HeaderBtn label={t("cameras.close_all")} onClick={closeAll}>
           <CloseIcon size={15} />
         </HeaderBtn>
       </div>

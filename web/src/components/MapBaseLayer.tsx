@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import L from "leaflet";
 import { TileLayer, useMap } from "react-leaflet";
 import { useMapProvider, type MapProviderConfig } from "../lib/mapProviders";
@@ -126,6 +127,7 @@ export function MapBaseLayer() {
 // container, never position:fixed). disableClickPropagation: a tap on the picker
 // never reaches the map (on Geofences, a map tap adds a vertex).
 export function MapStyleSwitcher({ className = "top-3 right-3" }: { className?: string }) {
+  const { t } = useTranslation();
   const [style, setStyle] = useMapStyle();
   const { isForced } = useMapProvider();
   const [open, setOpen] = useState(false);
@@ -143,18 +145,18 @@ export function MapStyleSwitcher({ className = "top-3 right-3" }: { className?: 
         type="button"
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
-        aria-label="Estilo del mapa"
-        title="Estilo del mapa"
+        aria-label={t("map_style.title")}
+        title={t("map_style.title")}
         className="glass flex h-9 w-9 items-center justify-center rounded-xl text-ink shadow-lg hover:text-brand-400"
       >
         <LayersIcon />
       </button>
       {open && (
         <div className="glass-strong absolute right-0 mt-2 w-60 rounded-2xl p-2">
-          <p className="px-1.5 pb-1.5 text-[11px] font-semibold tracking-wide text-ink-dim uppercase">Estilo del mapa</p>
+          <p className="px-1.5 pb-1.5 text-[11px] font-semibold tracking-wide text-ink-dim uppercase">{t("map_style.title")}</p>
           {isForced && (
             <p className="mb-2 rounded-lg bg-accent-warn/15 px-2 py-1.5 text-[11px] text-ink">
-              Plataforma fijó un proveedor temporalmente; tu elección se aplicará al retirarlo.
+              {t("map_style.forced")}
             </p>
           )}
           <div className="grid grid-cols-3 gap-1.5">
@@ -174,7 +176,7 @@ export function MapStyleSwitcher({ className = "top-3 right-3" }: { className?: 
                   className={`h-10 w-full rounded-lg border ${s.id === style.id ? "border-brand-500" : "border-fg/10"}`}
                   style={{ background: s.swatch }}
                 />
-                {s.label}
+                {t(`map_style.${s.id}`)}
               </button>
             ))}
           </div>

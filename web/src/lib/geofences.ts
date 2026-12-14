@@ -1,24 +1,12 @@
 import i18next from 'i18next';
 import type { AlarmSeverity, Geofence, GeofenceEventType, LatLonTuple } from "./api";
 
-export const GEOFENCE_EVENT_LABEL: Record<GeofenceEventType, string> = {
-  enter: "Entrada",
-  exit: "Salida",
-  dwell: "Permanencia",
-};
-
-export const SEVERITY_LABEL: Record<AlarmSeverity, string> = {
-  info: "Informativa",
-  warning: "Advertencia",
-  critical: "Crítica",
-};
-
 export function geofenceEventLabel(type: GeofenceEventType): string {
-  return i18next.t(`geofence_event.${type}`, { defaultValue: GEOFENCE_EVENT_LABEL[type] });
+  return i18next.t(`geofence_event.${type}`);
 }
 
 export function severityLabel(severity: AlarmSeverity): string {
-  return i18next.t(`severity.${severity}`, { defaultValue: SEVERITY_LABEL[severity] });
+  return i18next.t(`severity.${severity}`);
 }
 
 export const GEOFENCE_PALETTE = ["#037dfe", "#10b981", "#f59e0b", "#ef4444", "#a855f7", "#ec4899", "#14b8a6", "#64748b"];
@@ -71,7 +59,7 @@ export function formatArea(m2: number): string {
 }
 
 export function geofenceSizeLabel(g: Pick<Geofence, "shape" | "radius_m" | "polygon">): string {
-  if (g.shape === "circle" && g.radius_m != null) return `Radio ${formatDistance(g.radius_m)}`;
-  if (g.polygon) return `${g.polygon.length} vértices · ${formatArea(polygonAreaM2(g.polygon))}`;
+  if (g.shape === "circle" && g.radius_m != null) return i18next.t('geofences.size_radius', { distance: formatDistance(g.radius_m) });
+  if (g.polygon) return i18next.t('geofences.size_polygon', { count: g.polygon.length, area: formatArea(polygonAreaM2(g.polygon)) });
   return "";
 }
